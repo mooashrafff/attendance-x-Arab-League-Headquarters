@@ -1,0 +1,2741 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Team Roster & Attendance Hub | إدارة الحضور والفرق</title>
+
+  <!-- Google Fonts: Inter (English) & Cairo (Arabic) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Cairo', 'sans-serif'],
+            arabic: ['Cairo', 'sans-serif'],
+            english: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            slate: {
+              850: '#161f33',
+              925: '#0c1220',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: 'Inter', 'Cairo', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      -webkit-tap-highlight-color: transparent;
+    }
+    [dir="rtl"] body {
+      font-family: 'Cairo', 'Inter', sans-serif;
+    }
+    .font-arabic {
+      font-family: 'Cairo', sans-serif;
+    }
+    .font-english {
+      font-family: 'Inter', 'sans-serif';
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+    @keyframes slideUpFade {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .toast-enter {
+      animation: slideUpFade 0.25s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-50 text-slate-900 selection:bg-indigo-100 selection:text-indigo-900">
+
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200/80 shadow-xs">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2 sm:gap-3">
+      <!-- Brand Identity -->
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-slate-900 flex items-center justify-center text-white shadow-sm shrink-0">
+          <i data-lucide="users" class="w-5 h-5"></i>
+        </div>
+        <div class="min-w-0">
+          <h1 id="nav-title" class="text-base sm:text-lg font-bold text-slate-900 leading-tight truncate">
+            Executive Attendance Hub
+          </h1>
+          <p id="nav-subtitle" class="text-xs text-slate-500 hidden sm:block">
+            34 Members • 3 Active Teams
+          </p>
+        </div>
+      </div>
+
+      <!-- Right Action Controls -->
+      <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+        <!-- Open Linked Google Sheet Directly -->
+        <a
+          id="btn-open-sheet"
+          href="https://docs.google.com/spreadsheets/d/1y50wBbiFBt-sFCOz-LPacbuDaXBOMny35WFWdGR6Euk/edit?usp=sharing"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="hidden xl:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200/80 border border-slate-200 transition"
+          title="Open Google Sheet"
+        >
+          <i data-lucide="external-link" class="w-3.5 h-3.5 text-emerald-700"></i>
+          <span id="lbl-open-sheet">Open Sheet</span>
+        </a>
+
+        <!-- Google Sheets Live Sync & Script Modal Trigger -->
+        <button
+          id="btn-gsheets"
+          onclick="openSheetsModal()"
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 transition cursor-pointer"
+          title="Google Sheets Live Sync & Script"
+        >
+          <span id="gsheets-status-dot" class="w-2 h-2 rounded-full bg-slate-400"></span>
+          <i data-lucide="sheet" class="w-4 h-4 text-emerald-600"></i>
+          <span id="lbl-gsheets" class="hidden md:inline">Google Sheets</span>
+        </button>
+
+        <!-- Add Member Trigger -->
+        <button
+          id="btn-add-member"
+          onclick="openMemberFormModal()"
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-bold text-white bg-indigo-600 hover:bg-indigo-700 shadow-xs transition cursor-pointer"
+        >
+          <i data-lucide="user-plus" class="w-4 h-4"></i>
+          <span id="lbl-add-member" class="hidden sm:inline">Add Member</span>
+        </button>
+
+        <!-- History Drawer Trigger -->
+        <button
+          id="btn-history"
+          onclick="openHistoryModal()"
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200/80 border border-slate-200/80 transition cursor-pointer"
+        >
+          <i data-lucide="history" class="w-4 h-4 text-indigo-600"></i>
+          <span id="lbl-history" class="hidden sm:inline">Saved Sessions</span>
+          <span id="saved-count-badge" class="px-1.5 py-0.5 text-[11px] rounded-full bg-indigo-100 text-indigo-700 font-bold">1</span>
+        </button>
+
+        <!-- Language Switcher (EN / عربي) -->
+        <button
+          id="btn-lang-toggle"
+          onclick="toggleLanguage()"
+          class="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-white bg-slate-900 hover:bg-slate-800 shadow-xs transition cursor-pointer"
+          title="Switch Language / تغيير اللغة"
+        >
+          <i data-lucide="languages" class="w-4 h-4 text-indigo-400"></i>
+          <span id="lbl-lang-switch">العربية</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- Executive Hero Banner -->
+    <section class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-900 via-slate-850 to-indigo-950 text-white p-5 sm:p-8 shadow-xl border border-slate-800">
+      <div class="absolute -top-24 -end-24 w-72 h-72 rounded-full bg-indigo-500/20 blur-3xl pointer-events-none"></div>
+      <div class="absolute -bottom-24 -start-24 w-72 h-72 rounded-full bg-emerald-500/10 blur-3xl pointer-events-none"></div>
+
+      <div class="relative z-10 space-y-6">
+        <!-- Top Row: Session Title, Date Picker & Export / Sync Buttons -->
+        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 flex-1">
+            <!-- Date Picker -->
+            <div class="sm:col-span-4">
+              <label id="lbl-session-date" for="session-date" class="block text-xs font-semibold uppercase tracking-wider text-indigo-300 mb-1.5">
+                Session Date
+              </label>
+              <input
+                type="date"
+                id="session-date"
+                onchange="handleDateChange(this.value)"
+                class="w-full rounded-xl bg-white/10 border border-white/15 px-3.5 py-2.5 text-sm font-semibold text-white focus:outline-none focus:ring-2 focus:ring-indigo-400 focus:bg-white/15 transition"
+              />
+            </div>
+
+            <!-- Session Title Input -->
+            <div class="sm:col-span-8">
+              <label id="lbl-session-title" for="session-title" class="block text-xs font-semibold uppercase tracking-wider text-indigo-300 mb-1.5">
+                Session / Event Title
+              </label>
+              <input
+                type="text"
+                id="session-title"
+                oninput="handleTitleChange(this.value)"
+                placeholder="e.g., Weekly Training / Session 1"
+                class="w-full rounded-xl bg-white/10 border border-white/15 px-4 py-2.5 text-sm font-semibold text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-400 focus:bg-white/15 transition"
+              />
+            </div>
+          </div>
+
+          <!-- Quick Export, Sheet Sync & Share Actions -->
+          <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+            <button
+              onclick="pushToGoogleSheets(false)"
+              class="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-indigo-600 hover:bg-indigo-500 text-white shadow-sm transition cursor-pointer"
+            >
+              <i data-lucide="refresh-cw" id="hero-sync-icon" class="w-4 h-4"></i>
+              <span id="lbl-sync-now">Sync to Sheet</span>
+            </button>
+
+            <button
+              onclick="copyWhatsAppSummary()"
+              class="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm transition cursor-pointer"
+            >
+              <i data-lucide="share-2" class="w-4 h-4"></i>
+              <span id="lbl-copy-wa">Copy WhatsApp Report</span>
+            </button>
+
+            <button
+              onclick="exportCSVReport()"
+              class="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-white/10 hover:bg-white/20 text-white border border-white/15 transition cursor-pointer"
+            >
+              <i data-lucide="download" class="w-4 h-4"></i>
+              <span id="lbl-export-csv">Export CSV / Excel</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Middle Row: Live KPI Cards -->
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+          <div class="rounded-2xl bg-white/5 border border-white/10 p-3.5 backdrop-blur-xs">
+            <div class="flex items-center justify-between text-slate-300 text-xs font-medium mb-1">
+              <span id="kpi-total-lbl">Total Roster</span>
+              <i data-lucide="users" class="w-4 h-4 text-indigo-400"></i>
+            </div>
+            <div id="kpi-total" class="text-2xl font-extrabold text-white">34</div>
+          </div>
+
+          <div class="rounded-2xl bg-emerald-500/10 border border-emerald-400/20 p-3.5">
+            <div class="flex items-center justify-between text-emerald-300 text-xs font-medium mb-1">
+              <span id="kpi-present-lbl">Brief Attend</span>
+              <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
+            </div>
+            <div id="kpi-present" class="text-2xl font-extrabold text-emerald-400">0</div>
+          </div>
+
+          <div class="rounded-2xl bg-rose-500/10 border border-rose-400/20 p-3.5">
+            <div class="flex items-center justify-between text-rose-300 text-xs font-medium mb-1">
+              <span id="kpi-absent-lbl">Brief Absent</span>
+              <i data-lucide="x-circle" class="w-4 h-4 text-rose-400"></i>
+            </div>
+            <div id="kpi-absent" class="text-2xl font-extrabold text-rose-400">0</div>
+          </div>
+
+          <div class="rounded-2xl bg-indigo-500/15 border border-indigo-400/25 p-3.5">
+            <div class="flex items-center justify-between text-indigo-200 text-xs font-medium mb-1">
+              <span id="kpi-event-attend-lbl">Event Attend</span>
+              <i data-lucide="calendar-check" class="w-4 h-4 text-indigo-300"></i>
+            </div>
+            <div id="kpi-event-attend" class="text-2xl font-extrabold text-indigo-300">0</div>
+          </div>
+
+          <div class="rounded-2xl bg-amber-500/10 border border-amber-400/20 p-3.5">
+            <div class="flex items-center justify-between text-amber-300 text-xs font-medium mb-1">
+              <span id="kpi-event-absent-lbl">Event Absent</span>
+              <i data-lucide="calendar-x" class="w-4 h-4 text-amber-400"></i>
+            </div>
+            <div id="kpi-event-absent" class="text-2xl font-extrabold text-amber-400">0</div>
+          </div>
+
+          <div class="rounded-2xl bg-white/5 border border-white/10 p-3.5">
+            <div class="flex items-center justify-between text-slate-300 text-xs font-medium mb-1">
+              <span id="kpi-unmarked-lbl">Unmarked</span>
+              <i data-lucide="help-circle" class="w-4 h-4 text-slate-400"></i>
+            </div>
+            <div id="kpi-unmarked" class="text-2xl font-extrabold text-slate-200">34</div>
+          </div>
+        </div>
+
+        <!-- Bottom Row: Overall Attendance Progress Bar -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between text-xs sm:text-sm gap-2 flex-wrap">
+            <span id="lbl-attendance-rate" class="font-semibold text-slate-300">
+              Overall Attendance Rate (Present + Late)
+            </span>
+            <div class="flex items-center gap-3">
+              <span id="lbl-auto-saved" class="text-[11px] text-emerald-400 flex items-center gap-1">
+                <i data-lucide="cloud-check" class="w-3.5 h-3.5"></i>
+                <span id="txt-auto-saved">Auto-saved & Sheet-synced</span>
+              </span>
+              <span id="attendance-rate-text" class="font-extrabold text-white text-base">0%</span>
+            </div>
+          </div>
+          <div class="w-full h-3 rounded-full bg-white/10 overflow-hidden p-0.5">
+            <div
+              id="attendance-progress-bar"
+              class="h-full rounded-full bg-gradient-to-r from-indigo-500 via-emerald-400 to-teal-400 transition-all duration-500"
+              style="width: 0%"
+            ></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Team Management Header & Filter Tabs -->
+    <section class="space-y-3">
+      <div class="flex items-center justify-between gap-2 flex-wrap">
+        <h2 id="lbl-teams-heading" class="text-xs font-bold uppercase tracking-wider text-slate-500">
+          Teams Overview & Filters
+        </h2>
+        <button
+          onclick="openTeamModal()"
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 transition cursor-pointer"
+        >
+          <i data-lucide="folder-plus" class="w-3.5 h-3.5"></i>
+          <span id="lbl-manage-teams">+ New / Manage Teams</span>
+        </button>
+      </div>
+
+      <div aria-label="Team Filters" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3" id="team-tabs-container">
+        <!-- Rendered dynamically by JS -->
+      </div>
+    </section>
+
+    <!-- Search, Status Filter Pills & Bulk Actions Bar -->
+    <section class="bg-white rounded-2xl border border-slate-200/90 p-4 shadow-xs space-y-4">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <!-- Search Input -->
+        <div class="relative flex-1">
+          <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute top-1/2 -translate-y-1/2 start-3.5 pointer-events-none"></i>
+          <input
+            type="text"
+            id="search-input"
+            oninput="handleSearch(this.value)"
+            placeholder="Search by Arabic/English name, phone, National ID, or major..."
+            class="w-full rounded-xl bg-slate-50 border border-slate-200 ps-10 pe-9 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition"
+          />
+          <button
+            id="btn-clear-search"
+            onclick="clearSearch()"
+            class="hidden absolute top-1/2 -translate-y-1/2 end-3 text-slate-400 hover:text-slate-600 cursor-pointer"
+            title="Clear search"
+          >
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <!-- Bulk Action Buttons -->
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <button
+            onclick="markVisiblePresent()"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200 transition cursor-pointer"
+          >
+            <i data-lucide="check-check" class="w-4 h-4"></i>
+            <span id="lbl-mark-visible">Mark Visible Present</span>
+          </button>
+
+          <button
+            onclick="openConfirmResetModal()"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200 transition cursor-pointer"
+          >
+            <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+            <span id="lbl-reset-session">Reset Session</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Status Filter Pills -->
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-100">
+        <div id="status-pills-container" class="flex flex-wrap items-center gap-1.5">
+          <!-- Rendered dynamically by JS -->
+        </div>
+        <div id="showing-count-text" class="text-xs font-semibold text-slate-500">
+          Showing 34 of 34 students
+        </div>
+      </div>
+    </section>
+
+    <!-- Roster Grid / Cards Container -->
+    <section id="roster-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+      <!-- Student cards rendered dynamically by JS -->
+    </section>
+
+    <!-- Empty State -->
+    <div id="empty-state" class="hidden rounded-3xl bg-white border border-slate-200 p-12 text-center space-y-3">
+      <div class="w-14 h-14 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto">
+        <i data-lucide="search-x" class="w-7 h-7"></i>
+      </div>
+      <h3 id="empty-title" class="text-base font-bold text-slate-900">No matching students found</h3>
+      <p id="empty-desc" class="text-sm text-slate-500 max-w-md mx-auto">
+        Try adjusting your search query, switching team tabs, or clearing the status filter.
+      </p>
+      <button
+        onclick="resetAllFilters()"
+        id="btn-reset-filters"
+        class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold bg-indigo-600 text-white hover:bg-indigo-700 transition cursor-pointer"
+      >
+        Reset Filters
+      </button>
+    </div>
+
+  </main>
+
+  <!-- Student Profile & Notes Modal -->
+  <div id="student-modal" class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full shadow-2xl border border-slate-200 overflow-hidden" onclick="event.stopPropagation()">
+      <div class="bg-slate-900 text-white px-6 py-5 flex items-start justify-between gap-4">
+        <div>
+          <div class="flex items-center gap-2 mb-1.5">
+            <span id="modal-student-number" class="px-2 py-0.5 rounded-md bg-white/15 text-xs font-bold text-indigo-200">#01</span>
+            <span id="modal-team-badge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-500/30 text-indigo-200 border border-indigo-400/30">Team Ali</span>
+          </div>
+          <h2 id="modal-name-ar" class="text-lg sm:text-xl font-bold font-arabic text-white leading-snug"></h2>
+          <p id="modal-name-en" class="text-sm font-medium font-english text-slate-300 mt-0.5"></p>
+        </div>
+        <button onclick="closeStudentModal()" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-slate-300 hover:text-white transition cursor-pointer">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="p-6 space-y-5">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label id="modal-lbl-status" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">
+              Brief Attendance
+            </label>
+            <div id="modal-brief-buttons" class="grid grid-cols-2 gap-2"></div>
+          </div>
+          <div>
+            <label id="modal-lbl-event-status" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">
+              Event Attendance
+            </label>
+            <div id="modal-event-buttons" class="grid grid-cols-2 gap-2"></div>
+          </div>
+        </div>
+
+        <div class="space-y-3 bg-slate-50 rounded-2xl p-4 border border-slate-200/80">
+          <div class="flex items-start gap-3">
+            <div class="w-8 h-8 rounded-lg bg-indigo-100 text-indigo-600 flex items-center justify-center shrink-0 mt-0.5">
+              <i data-lucide="graduation-cap" class="w-4 h-4"></i>
+            </div>
+            <div class="min-w-0 flex-1">
+              <div id="modal-lbl-major" class="text-xs font-semibold text-slate-500">University / Major</div>
+              <div id="modal-major" class="text-sm font-bold text-slate-900 break-words"></div>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between gap-3 pt-2 border-t border-slate-200/70">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-600 flex items-center justify-center shrink-0">
+                <i data-lucide="phone" class="w-4 h-4"></i>
+              </div>
+              <div>
+                <div id="modal-lbl-phone" class="text-xs font-semibold text-slate-500">Phone Number</div>
+                <div id="modal-phone" class="text-sm font-bold font-english text-slate-900" dir="ltr"></div>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <a id="modal-call-link" href="#" class="p-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white transition" title="Call Student">
+                <i data-lucide="phone-call" class="w-4 h-4"></i>
+              </a>
+              <button onclick="copyModalField('phone')" class="p-2 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 transition cursor-pointer" title="Copy Phone">
+                <i data-lucide="copy" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between gap-3 pt-2 border-t border-slate-200/70">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-8 h-8 rounded-lg bg-amber-100 text-amber-600 flex items-center justify-center shrink-0">
+                <i data-lucide="credit-card" class="w-4 h-4"></i>
+              </div>
+              <div>
+                <div id="modal-lbl-nid" class="text-xs font-semibold text-slate-500">National ID</div>
+                <div id="modal-nid" class="text-sm font-bold font-english text-slate-900 tracking-wide" dir="ltr"></div>
+              </div>
+            </div>
+            <button onclick="copyModalField('nid')" class="p-2 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 transition cursor-pointer shrink-0" title="Copy National ID">
+              <i data-lucide="copy" class="w-4 h-4"></i>
+            </button>
+          </div>
+
+          <div id="modal-extra-details" class="hidden pt-2 border-t border-slate-200/70 grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+            <div id="modal-address-wrap" class="hidden">
+              <span id="modal-lbl-address" class="text-slate-500 font-semibold block">Address</span>
+              <span id="modal-address" class="text-slate-900 font-bold"></span>
+            </div>
+            <div id="modal-validity-wrap" class="hidden">
+              <span id="modal-lbl-validity" class="text-slate-500 font-semibold block">ID Validity</span>
+              <span id="modal-validity" class="text-slate-900 font-bold font-english" dir="ltr"></span>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <label id="modal-lbl-notes" for="modal-notes-input" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+            Session Notes / Excuse Reason
+          </label>
+          <textarea
+            id="modal-notes-input"
+            rows="2"
+            oninput="saveStudentNote(this.value)"
+            placeholder="Add optional notes (e.g., exam conflict, arriving 15 mins late)..."
+            class="w-full rounded-xl bg-slate-50 border border-slate-200 px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition"
+          ></textarea>
+        </div>
+      </div>
+
+      <div class="px-6 py-4 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <button
+            onclick="editActiveStudent()"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 transition cursor-pointer"
+          >
+            <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+            <span id="modal-btn-edit">Edit Info</span>
+          </button>
+          <button
+            onclick="confirmDeleteActiveStudent()"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 transition cursor-pointer"
+          >
+            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+            <span id="modal-btn-delete">Remove</span>
+          </button>
+        </div>
+        <button
+          onclick="closeStudentModal()"
+          id="modal-btn-done"
+          class="px-5 py-2 rounded-xl text-sm font-bold bg-slate-900 hover:bg-slate-800 text-white transition cursor-pointer"
+        >
+          Done
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add / Edit Member Modal -->
+  <div id="member-form-modal" class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-xl w-full shadow-2xl border border-slate-200 overflow-hidden" onclick="event.stopPropagation()">
+      <div class="bg-slate-900 text-white px-6 py-5 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-indigo-500/20 border border-indigo-400/30 flex items-center justify-center text-indigo-300">
+            <i data-lucide="user-plus" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h2 id="mform-title" class="text-lg font-bold">Add New Member</h2>
+            <p id="mform-subtitle" class="text-xs text-slate-400">Add a student to an existing team or create a new team on the fly</p>
+          </div>
+        </div>
+        <button onclick="closeMemberFormModal()" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-slate-300 hover:text-white transition cursor-pointer">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form id="member-form" onsubmit="handleMemberFormSubmit(event)" class="p-6 space-y-4 max-h-[75vh] overflow-y-auto">
+        <input type="hidden" id="mform-id" value="" />
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label id="mform-lbl-ar" for="mform-name-ar" class="block text-xs font-bold text-slate-700 mb-1">Full Name (Arabic) *</label>
+            <input type="text" id="mform-name-ar" required dir="rtl" placeholder="الاسم الرباعي بالعربية" class="w-full rounded-xl bg-slate-50 border border-slate-200 px-3.5 py-2.5 text-sm font-arabic text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white" />
+          </div>
+
+          <div>
+            <label id="mform-lbl-en" for="mform-name-en" class="block text-xs font-bold text-slate-700 mb-1">Full Name (English) *</label>
+            <input type="text" id="mform-name-en" required dir="ltr" placeholder="e.g., Kareem Tarek" class="w-full rounded-xl bg-slate-50 border border-slate-200 px-3.5 py-2.5 text-sm font-english text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white" />
+          </div>
+        </div>
+
+        <div class="bg-slate-50 rounded-2xl p-3.5 border border-slate-200/80 space-y-3">
+          <div>
+            <label id="mform-lbl-team" for="mform-team" class="block text-xs font-bold text-slate-700 mb-1">Assigned Team *</label>
+            <select id="mform-team" onchange="toggleInlineNewTeam(this.value)" class="w-full rounded-xl bg-white border border-slate-200 px-3.5 py-2.5 text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
+          </div>
+
+          <div id="inline-new-team-box" class="hidden pt-2 border-t border-slate-200 grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <div>
+              <label id="mform-lbl-newteam-en" class="block text-[11px] font-bold text-indigo-700 mb-1">New Team Name (EN) *</label>
+              <input type="text" id="mform-newteam-en" placeholder="e.g., Team Omar" class="w-full rounded-xl bg-white border border-indigo-200 px-3 py-2 text-xs font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+            <div>
+              <label id="mform-lbl-newteam-ar" class="block text-[11px] font-bold text-indigo-700 mb-1">New Team Name (AR)</label>
+              <input type="text" id="mform-newteam-ar" dir="rtl" placeholder="مثال: تيم عمر" class="w-full rounded-xl bg-white border border-indigo-200 px-3 py-2 text-xs font-arabic font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+            <div>
+              <label id="mform-lbl-newteam-color" class="block text-[11px] font-bold text-indigo-700 mb-1">Badge Color</label>
+              <select id="mform-newteam-color" class="w-full rounded-xl bg-white border border-indigo-200 px-3 py-2 text-xs font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                <option value="purple">Purple / بنفسجي</option>
+                <option value="rose">Rose / وردي</option>
+                <option value="cyan">Cyan / سماوي</option>
+                <option value="teal">Teal / تركواز</option>
+                <option value="orange">Orange / برتقالي</option>
+                <option value="indigo">Indigo / نيلي</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label id="mform-lbl-phone" for="mform-phone" class="block text-xs font-bold text-slate-700 mb-1">Phone Number *</label>
+            <input type="tel" id="mform-phone" required dir="ltr" placeholder="010XXXXXXXX" class="w-full rounded-xl bg-slate-50 border border-slate-200 px-3.5 py-2.5 text-sm font-english text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white" />
+          </div>
+
+          <div>
+            <label id="mform-lbl-nid" for="mform-nid" class="block text-xs font-bold text-slate-700 mb-1">National ID</label>
+            <input type="text" id="mform-nid" dir="ltr" placeholder="14-digit National ID" class="w-full rounded-xl bg-slate-50 border border-slate-200 px-3.5 py-2.5 text-sm font-english text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white" />
+          </div>
+        </div>
+
+        <div>
+          <label id="mform-lbl-major" for="mform-major" class="block text-xs font-bold text-slate-700 mb-1">University / Major *</label>
+          <input type="text" id="mform-major" required placeholder="e.g., Faculty of Business, Ain Shams University" class="w-full rounded-xl bg-slate-50 border border-slate-200 px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white" />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label id="mform-lbl-address" for="mform-address" class="block text-xs font-bold text-slate-700 mb-1">Address (Optional)</label>
+            <input type="text" id="mform-address" placeholder="e.g., Nasr City, Cairo" class="w-full rounded-xl bg-slate-50 border border-slate-200 px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white" />
+          </div>
+
+          <div>
+            <label id="mform-lbl-validity" for="mform-validity" class="block text-xs font-bold text-slate-700 mb-1">ID Validity Date (Optional)</label>
+            <input type="text" id="mform-validity" dir="ltr" placeholder="e.g., 2031-05-14" class="w-full rounded-xl bg-slate-50 border border-slate-200 px-3.5 py-2.5 text-sm font-english text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white" />
+          </div>
+        </div>
+
+        <div class="pt-3 border-t border-slate-200 flex items-center justify-end gap-2">
+          <button type="button" onclick="closeMemberFormModal()" id="mform-btn-cancel" class="px-4 py-2.5 rounded-xl text-sm font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 transition cursor-pointer">
+            Cancel
+          </button>
+          <button type="submit" id="mform-btn-save" class="px-5 py-2.5 rounded-xl text-sm font-bold text-white bg-indigo-600 hover:bg-indigo-700 shadow-xs transition cursor-pointer">
+            Save Member
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Manage / Create Teams Modal -->
+  <div id="team-modal" class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full shadow-2xl border border-slate-200 overflow-hidden" onclick="event.stopPropagation()">
+      <div class="bg-slate-900 text-white px-6 py-5 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-indigo-500/20 border border-indigo-400/30 flex items-center justify-center text-indigo-300">
+            <i data-lucide="layers" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h2 id="tmodal-title" class="text-lg font-bold">Manage & Create Teams</h2>
+            <p id="tmodal-subtitle" class="text-xs text-slate-400">Create new teams or customize existing ones</p>
+          </div>
+        </div>
+        <button onclick="closeTeamModal()" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-slate-300 hover:text-white transition cursor-pointer">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="p-6 space-y-5 max-h-[75vh] overflow-y-auto">
+        <form onsubmit="handleCreateTeamSubmit(event)" class="bg-slate-50 rounded-2xl p-4 border border-slate-200 space-y-3">
+          <h3 id="tmodal-create-heading" class="text-xs font-extrabold uppercase tracking-wider text-indigo-700">Create New Team</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label id="tmodal-lbl-en" class="block text-xs font-bold text-slate-700 mb-1">Team Name (English) *</label>
+              <input type="text" id="tmodal-name-en" required placeholder="e.g., Team Omar" class="w-full rounded-xl bg-white border border-slate-200 px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+            <div>
+              <label id="tmodal-lbl-ar" class="block text-xs font-bold text-slate-700 mb-1">Team Name (Arabic)</label>
+              <input type="text" id="tmodal-name-ar" dir="rtl" placeholder="مثال: تيم عمر" class="w-full rounded-xl bg-white border border-slate-200 px-3 py-2 text-sm font-arabic text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+          </div>
+          <div class="flex items-end justify-between gap-3">
+            <div class="flex-1">
+              <label id="tmodal-lbl-color" class="block text-xs font-bold text-slate-700 mb-1">Team Color</label>
+              <select id="tmodal-color" class="w-full rounded-xl bg-white border border-slate-200 px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                <option value="purple">Purple / بنفسجي</option>
+                <option value="rose">Rose / وردي</option>
+                <option value="cyan">Cyan / سماوي</option>
+                <option value="teal">Teal / تركواز</option>
+                <option value="orange">Orange / برتقالي</option>
+                <option value="blue">Blue / أزرق</option>
+                <option value="emerald">Emerald / أخضر</option>
+                <option value="amber">Amber / ذهبي</option>
+              </select>
+            </div>
+            <button type="submit" id="tmodal-btn-add" class="px-4 py-2 rounded-xl text-sm font-bold text-white bg-indigo-600 hover:bg-indigo-700 transition cursor-pointer shrink-0">
+              + Add Team
+            </button>
+          </div>
+        </form>
+
+        <div class="space-y-2">
+          <h3 id="tmodal-list-heading" class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Active Teams</h3>
+          <div id="tmodal-teams-list" class="space-y-2"></div>
+        </div>
+      </div>
+
+      <div class="px-6 py-4 bg-slate-50 border-t border-slate-200 flex justify-end">
+        <button onclick="closeTeamModal()" id="tmodal-btn-done" class="px-5 py-2 rounded-xl text-sm font-bold bg-slate-900 text-white hover:bg-slate-800 transition cursor-pointer">
+          Done
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Google Sheets Live Sync & Apps Script Modal -->
+  <div id="sheets-modal" class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-2xl w-full shadow-2xl border border-slate-200 overflow-hidden" onclick="event.stopPropagation()">
+      <div class="bg-gradient-to-r from-emerald-900 to-slate-900 text-white px-6 py-5 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-400/30 flex items-center justify-center text-emerald-300">
+            <i data-lucide="sheet" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h2 id="gs-modal-title" class="text-lg font-bold">Google Sheets Live Integration</h2>
+            <p id="gs-modal-subtitle" class="text-xs text-emerald-200/80">Linked to Sheet ID: 1y50wBbiFBt-sFCOz-LPacbuDaXBOMny35WFWdGR6Euk</p>
+          </div>
+        </div>
+        <button onclick="closeSheetsModal()" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-slate-300 hover:text-white transition cursor-pointer">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="p-6 space-y-5 max-h-[75vh] overflow-y-auto">
+        <!-- Linked Sheet Banner -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-emerald-50/70 border border-emerald-200 rounded-2xl px-4 py-3 text-xs">
+          <div class="font-semibold text-emerald-950 truncate">
+            <span id="gs-linked-lbl">Linked Spreadsheet:</span>
+            <span class="font-english font-bold">1y50wBbiFBt-sFCOz-LPacbuDaXBOMny35WFWdGR6Euk</span>
+          </div>
+          <a
+            href="https://docs.google.com/spreadsheets/d/1y50wBbiFBt-sFCOz-LPacbuDaXBOMny35WFWdGR6Euk/edit?usp=sharing"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center gap-1 font-bold text-emerald-700 hover:text-emerald-900 shrink-0"
+          >
+            <span id="gs-link-text">Open in Google Sheets</span>
+            <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
+          </a>
+        </div>
+
+        <!-- Connection Status & Web App URL Form -->
+        <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <span id="gs-lbl-url" class="text-xs font-extrabold uppercase tracking-wider text-slate-700">
+              1. Google Apps Script Web App URL
+            </span>
+            <span id="gs-conn-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-200 text-slate-700">
+              Not Connected
+            </span>
+          </div>
+
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input
+              type="url"
+              id="gs-webhook-input"
+              dir="ltr"
+              placeholder="https://script.google.com/macros/s/AKfycb.../exec"
+              class="flex-1 rounded-xl bg-white border border-slate-200 px-3.5 py-2.5 text-xs sm:text-sm font-english text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+            />
+            <button
+              onclick="saveSheetsUrl()"
+              id="gs-btn-save-url"
+              class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-900 hover:bg-slate-800 text-white transition cursor-pointer shrink-0"
+            >
+              Save URL
+            </button>
+          </div>
+
+          <label class="flex items-center justify-between gap-3 pt-2 border-t border-slate-200/80 cursor-pointer">
+            <div>
+              <span id="gs-lbl-autosync" class="text-xs sm:text-sm font-bold text-slate-800 block">Auto-Push on Every Action</span>
+              <span id="gs-desc-autosync" class="text-[11px] text-slate-500">Automatically syncs every attendance mark, note, member edit, or team change to your sheet</span>
+            </div>
+            <input
+              type="checkbox"
+              id="gs-autosync-toggle"
+              onchange="toggleSheetsAutoSync(this.checked)"
+              class="w-5 h-5 rounded-md accent-emerald-600 cursor-pointer"
+            />
+          </label>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2">
+            <button
+              onclick="pushToGoogleSheets(false)"
+              class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs transition cursor-pointer"
+            >
+              <i data-lucide="cloud-upload" class="w-4 h-4"></i>
+              <span id="gs-btn-push">Push Roster & Session to Sheet</span>
+            </button>
+
+            <button
+              onclick="pullFromGoogleSheets()"
+              class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 transition cursor-pointer"
+            >
+              <i data-lucide="cloud-download" class="w-4 h-4 text-indigo-600"></i>
+              <span id="gs-btn-pull">Pull Roster & Data from Sheet</span>
+            </button>
+          </div>
+          <div id="gs-last-sync-text" class="text-[11px] text-slate-500 text-end"></div>
+        </div>
+
+        <!-- Step-by-Step Setup & Copyable Google Apps Script -->
+        <div class="space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h3 id="gs-lbl-setup" class="text-xs font-extrabold uppercase tracking-wider text-slate-700">
+              2. Paste This Script into Your Google Sheet (Code.gs)
+            </h3>
+            <button
+              onclick="copyAppsScriptCode()"
+              class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 transition cursor-pointer"
+            >
+              <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+              <span id="gs-btn-copy-code">Copy Apps Script</span>
+            </button>
+          </div>
+
+          <ol id="gs-steps-list" class="text-xs text-slate-600 space-y-1 list-decimal list-inside bg-slate-50 p-3.5 rounded-2xl border border-slate-200/80">
+            <li>Open your Google Sheet &rarr; <strong>Extensions</strong> &rarr; <strong>Apps Script</strong>.</li>
+            <li>Replace anything in <code>Code.gs</code> with the script below and click <strong>Save</strong>.</li>
+            <li>Click <strong>Deploy</strong> &rarr; <strong>New deployment</strong> &rarr; select type <strong>Web app</strong>.</li>
+            <li>Set <strong>Execute as: Me</strong> and <strong>Who has access: Anyone</strong>, click <strong>Deploy</strong>, then paste the Web App URL above.</li>
+          </ol>
+
+          <pre id="gs-script-preview" dir="ltr" class="bg-slate-900 text-emerald-300 font-english text-[11px] leading-relaxed p-4 rounded-2xl overflow-x-auto max-h-60 border border-slate-800"></pre>
+        </div>
+      </div>
+
+      <div class="px-6 py-4 bg-slate-50 border-t border-slate-200 flex justify-end">
+        <button
+          onclick="closeSheetsModal()"
+          id="gs-btn-close"
+          class="px-5 py-2 rounded-xl text-sm font-bold bg-slate-900 hover:bg-slate-800 text-white transition cursor-pointer"
+        >
+          Close
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Saved Sessions History Modal -->
+  <div id="history-modal" class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-2xl w-full shadow-2xl border border-slate-200 overflow-hidden" onclick="event.stopPropagation()">
+      <div class="bg-slate-900 text-white px-6 py-5 flex items-center justify-between">
+        <div>
+          <h2 id="hist-modal-title" class="text-lg font-bold">Saved Attendance Sessions</h2>
+          <p id="hist-modal-subtitle" class="text-xs text-slate-400 mt-0.5">Switch between saved dates or inspect attendance history</p>
+        </div>
+        <button onclick="closeHistoryModal()" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-slate-300 hover:text-white transition cursor-pointer">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div id="history-list-container" class="p-6 max-h-[65vh] overflow-y-auto space-y-3"></div>
+
+      <div class="px-6 py-4 bg-slate-50 border-t border-slate-200 flex items-center justify-between">
+        <span id="hist-storage-note" class="text-xs text-slate-500">Stored locally & synced with Google Sheets</span>
+        <button onclick="closeHistoryModal()" id="hist-btn-close" class="px-4 py-2 rounded-xl text-sm font-bold bg-slate-900 text-white hover:bg-slate-800 transition cursor-pointer">
+          Close
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reset Confirmation Modal -->
+  <div id="confirm-modal" class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full shadow-2xl border border-slate-200 p-6 space-y-5" onclick="event.stopPropagation()">
+      <div class="flex items-start gap-3.5">
+        <div class="w-11 h-11 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
+          <i data-lucide="alert-triangle" class="w-6 h-6"></i>
+        </div>
+        <div>
+          <h3 id="confirm-title" class="text-base sm:text-lg font-bold text-slate-900">Reset Session Attendance?</h3>
+          <p id="confirm-desc" class="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed">
+            This will clear all Present, Late, Excused, and Absent marks for the current date. This action cannot be undone.
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-end gap-2.5 pt-2">
+        <button onclick="closeConfirmModal()" id="confirm-btn-cancel" class="px-4 py-2 rounded-xl text-sm font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 transition cursor-pointer">
+          Cancel
+        </button>
+        <button onclick="executeResetSession()" id="confirm-btn-proceed" class="px-4 py-2 rounded-xl text-sm font-bold text-white bg-rose-600 hover:bg-rose-700 shadow-xs transition cursor-pointer">
+          Yes, Reset All
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-5 end-5 z-60 flex flex-col gap-2 pointer-events-none"></div>
+
+  <script>
+    // =========================================================================
+    // 1. DEFAULT TEAMS & PRE-LOADED ROSTER DATASET (34 STUDENTS)
+    // =========================================================================
+    const LINKED_SPREADSHEET_ID = '1y50wBbiFBt-sFCOz-LPacbuDaXBOMny35WFWdGR6Euk';
+    const LINKED_SPREADSHEET_URL = `https://docs.google.com/spreadsheets/d/${LINKED_SPREADSHEET_ID}/edit?usp=sharing`;
+
+    const DEFAULT_TEAMS = [
+      { id: 'ali', nameEn: 'Team Ali', nameAr: 'تيم علي (Team Ali)', color: 'blue', icon: 'shield', builtIn: true },
+      { id: 'zeyad', nameEn: 'Team Zeyad', nameAr: 'تيم زياد (Team Zeyad)', color: 'emerald', icon: 'compass', builtIn: true },
+      { id: 'nour', nameEn: 'Team Nour', nameAr: 'تيم نور (Team Nour)', color: 'amber', icon: 'sparkles', builtIn: true }
+    ];
+
+    const DEFAULT_STUDENTS = [
+      // Team Ali (16 members)
+      { id: 1, team: 'ali', nameAr: 'علي محمد جمال حسن حسني محمد', nameEn: 'Ali Mohamed Gamal', major: 'BIS - ERU', phone: '01022996301', nationalId: '30403192101877', address: '', idValidity: '' },
+      { id: 2, team: 'ali', nameAr: 'يوسف عمرو رضا عبد الرازق ضيف', nameEn: 'Youssef Amr Reda', major: 'Faculty of Business, Ain Shams University', phone: '01102528065', nationalId: '30704191400536', address: '', idValidity: '' },
+      { id: 3, team: 'ali', nameAr: 'عبد الله وليد فاروق جاد الحق', nameEn: 'Abdullah Walid Farouk', major: 'Faculty of Law, Ain Shams University', phone: '01032082771', nationalId: '30304088800153', address: '', idValidity: '' },
+      { id: 4, team: 'ali', nameAr: 'عمر احمد حسن السيد', nameEn: 'Omar Ahmed Hassan', major: 'Business Information System', phone: '01030538864', nationalId: '30605200100259', address: '', idValidity: '' },
+      { id: 5, team: 'ali', nameAr: 'مصطفى محمد علي حسن علي', nameEn: 'Mostafa Mohamed Ali', major: 'Faculty of Business, Ain Shams University', phone: '01019346807', nationalId: '30408220102371', address: '', idValidity: '' },
+      { id: 6, team: 'ali', nameAr: 'حازم محمد رشيد محمد عبد النبي', nameEn: 'Hazem Mohamed Rashid', major: 'Canadian International College - Journalism', phone: '01278543383', nationalId: '30306200106799', address: '', idValidity: '' },
+      { id: 7, team: 'ali', nameAr: 'محمد أشرف الصاوي الدمرداش', nameEn: 'Mohamed Ashraf El-Sawy', major: 'AAST - BIS', phone: '01024647816', nationalId: '30207220201277', address: '', idValidity: '' },
+      { id: 8, team: 'ali', nameAr: 'محمد مصطفى زكريا سعد علواني', nameEn: 'Mohamed Mostafa Zakaria', major: 'AAST - BIS', phone: '01115992182', nationalId: '30209080101814', address: '', idValidity: '' },
+      { id: 9, team: 'ali', nameAr: 'محمد خالد محمد الامير', nameEn: 'Mohamed Khaled El-Amir', major: 'Masscom - Cairo University', phone: '01027857226', nationalId: '30210240105259', address: '', idValidity: '' },
+      { id: 10, team: 'ali', nameAr: 'محمد احمد حسن السيد', nameEn: 'Mohamed Ahmed Hassan', major: 'Business Information System', phone: '01080417679', nationalId: '30605200100232', address: '', idValidity: '' },
+      { id: 11, team: 'ali', nameAr: 'يوسف ايمن محمد محمد', nameEn: 'Youssef Ayman Mohamed', major: 'BIS - AAST', phone: '01091947328', nationalId: '30308190104736', address: '', idValidity: '' },
+      { id: 12, team: 'ali', nameAr: 'حسين حسن محمد محمد عبيد', nameEn: 'Hussein Hassan Mohamed', major: 'Egyptian Russian University', phone: '01120554520', nationalId: '29608070200217', address: '', idValidity: '' },
+      { id: 13, team: 'ali', nameAr: 'محمود احمد عبد الرازق عبد الوهاب', nameEn: 'Mahmoud Ahmed Abdel Razek', major: 'BIS', phone: '01019593999', nationalId: '30312010109732', address: '', idValidity: '' },
+      { id: 14, team: 'ali', nameAr: 'احمد هشام حافظ صديق بكر', nameEn: 'Ahmed Hesham Hafez', major: 'Computer Science, Ain Shams', phone: '01099409369', nationalId: '30605140101552', address: '', idValidity: '' },
+      { id: 15, team: 'ali', nameAr: 'حازم رحاب زكريا', nameEn: 'Hazem Rehab Zakaria', major: 'Engineering - CIC', phone: '01065974242', nationalId: '30301108800598', address: '', idValidity: '' },
+      { id: 16, team: 'ali', nameAr: 'احمد ماهر محمد سليم', nameEn: 'Ahmed Maher Mohamed', major: 'Cairo University', phone: '01025175046', nationalId: '30604080101373', address: '', idValidity: '' },
+
+      // Team Zeyad (9 members)
+      { id: 17, team: 'zeyad', nameAr: 'زياد وائل عطوه عبد الحميد صقر', nameEn: 'Zeyad Wael Atwa', major: 'طب بشري جامعة حلوان الأهلية (Medicine, Helwan National Univ.)', phone: '01111021859', nationalId: '30607030101371', address: '', idValidity: '' },
+      { id: 18, team: 'zeyad', nameAr: 'يوسف محمد عبد العزيز حسنين علي', nameEn: 'Youssef Mohamed Abdel Aziz', major: 'Communication Engineering, AEA', phone: '01200587122', nationalId: '30409202102514', address: '', idValidity: '' },
+      { id: 19, team: 'zeyad', nameAr: 'حسن محمد مصطفى محمد عبد الغني', nameEn: 'Hassan Mohamed Mostafa', major: 'Physical Therapy, Egyptian Chinese University', phone: '01060825095', nationalId: '30609278800236', address: '', idValidity: '' },
+      { id: 20, team: 'zeyad', nameAr: 'عمرو وليد عبد القادر محمد عبد العزيز', nameEn: 'Amr Walid Abdel Kader', major: 'Business Information System, Helwan', phone: '01022197922', nationalId: '30602070101135', address: '', idValidity: '' },
+      { id: 21, team: 'zeyad', nameAr: 'فارس محمود منير محمود', nameEn: 'Fares Mahmoud Mounir', major: 'Faculty of Archaeology, Ain Shams University', phone: '01210690900', nationalId: '30509250108294', address: '', idValidity: '' },
+      { id: 22, team: 'zeyad', nameAr: 'محمد حمدي جابر خليفه', nameEn: 'Mohamed Hamdy Gaber', major: 'Sports Science, Helwan University', phone: '01155434367', nationalId: '30508010109033', address: '', idValidity: '' },
+      { id: 23, team: 'zeyad', nameAr: 'احمد هاني عبد الباقي علي', nameEn: 'Ahmed Hany Abdel Baky', major: 'EELU', phone: '01016221144', nationalId: '30605010109918', address: '', idValidity: '' },
+      { id: 24, team: 'zeyad', nameAr: 'ادم محمد محمود رمضان', nameEn: 'Adam Mohamed Mahmoud', major: 'Cairo University Business (Georgia branch)', phone: '01146946900', nationalId: '30512210102057', address: '', idValidity: '' },
+      { id: 25, team: 'zeyad', nameAr: 'علي نادر ناجي نجم', nameEn: 'Ali Nader Nagy', major: 'BIS Helwan', phone: '01016935052', nationalId: '30512052105019', address: '', idValidity: '' },
+
+      // Team Nour (9 members)
+      { id: 26, team: 'nour', nameAr: 'نور الدين سامح محروس سيد أحمد عامر', nameEn: 'Nour El-Din Sameh', major: 'Faculty of Law, Ain Shams University', phone: '01091947328', nationalId: '30604010108834', address: '', idValidity: '' },
+      { id: 27, team: 'nour', nameAr: 'نور عماد احمد شلقماني', nameEn: 'Nour Emad Ahmed', major: 'Faculty of Al Alsun, Ain Shams University', phone: '01120301548', nationalId: '30308082101798', address: '', idValidity: '' },
+      { id: 28, team: 'nour', nameAr: 'مازن هاني فؤاد محمد', nameEn: 'Mazen Hany Fouad', major: 'Ain Shams University, Faculty of Law (English)', phone: '01066122117', nationalId: '30411070104479', address: '', idValidity: '' },
+      { id: 29, team: 'nour', nameAr: 'سيف وليد عبد العزيز عبد الحق طنطاوي', nameEn: 'Seif Walid Abdel Aziz', major: 'Business Information Systems - BIS', phone: '01013412952', nationalId: '30605090104172', address: '', idValidity: '' },
+      { id: 30, team: 'nour', nameAr: 'علي محمود سيد مصطفي حفني', nameEn: 'Ali Mahmoud Sayed', major: 'Business Information System Helwan', phone: '01128811590', nationalId: '30509150100253', address: '', idValidity: '' },
+      { id: 31, team: 'nour', nameAr: 'احمد منصور اسعد عبد المجيد', nameEn: 'Ahmed Mansour Asaad', major: 'Business Cairo University (Georgia section)', phone: '01091703048', nationalId: '30612150100372', address: '', idValidity: '' },
+      { id: 32, team: 'nour', nameAr: 'عمر بدر حسني عبد الباقي طلبه', nameEn: 'Omar Badr Hosny', major: 'Ain Shams Business Credit', phone: '01003556141', nationalId: '30609170100696', address: '', idValidity: '' },
+      { id: 33, team: 'nour', nameAr: 'عز خالد مسعد', nameEn: 'Ezz Khaled Mosaad', major: 'Higher Institute of Tiba - MIS', phone: '01143534309', nationalId: '30208280105095', address: '', idValidity: '' },
+      { id: 34, team: 'nour', nameAr: 'محمود خالد احمد محمد الوكيل', nameEn: 'Mahmoud Khaled El-Wakil', major: 'Egyptian Chinese University', phone: '01069615550', nationalId: '30103010104457', address: '', idValidity: '' }
+    ];
+
+    // Ready-to-paste Google Apps Script for Sheet: 1y50wBbiFBt-sFCOz-LPacbuDaXBOMny35WFWdGR6Euk
+    const APPS_SCRIPT_CODE = `// Google Apps Script (Code.gs) - Executive Attendance Hub Live Mirror
+// Linked Spreadsheet ID: 1y50wBbiFBt-sFCOz-LPacbuDaXBOMny35WFWdGR6Euk
+// Mirrors Roster + Brief Attendance + Event Attendance (Attend / Absent)
+
+function doPost(e) {
+  var lock = LockService.getScriptLock();
+  lock.tryLock(10000);
+  try {
+    var payload = JSON.parse(e.postData.contents);
+    var ss = SpreadsheetApp.getActiveSpreadsheet();
+
+    // 1. Sync Full Roster Tab (reflects any added, edited, or deleted member/team)
+    var rosterSheet = ss.getSheetByName('Roster') || ss.insertSheet('Roster');
+    rosterSheet.clear();
+    rosterSheet.appendRow([
+      'ID', 'Team ID', 'Team Name', 'Arabic Name', 'English Name',
+      'University / Major', 'Phone', 'National ID', 'Address', 'ID Validity'
+    ]);
+    rosterSheet.getRange(1, 1, 1, 10)
+      .setFontWeight('bold')
+      .setBackground('#0f172a')
+      .setFontColor('#ffffff');
+
+    if (payload.students && payload.students.length > 0) {
+      var rosterRows = payload.students.map(function(s) {
+        return [
+          s.id,
+          s.team,
+          s.teamName || s.team,
+          s.nameAr,
+          s.nameEn,
+          s.major,
+          "'" + (s.phone || ''),
+          "'" + (s.nationalId || ''),
+          s.address || '',
+          s.idValidity || ''
+        ];
+      });
+      rosterSheet.getRange(2, 1, rosterRows.length, 10).setValues(rosterRows);
+    }
+
+    // 2. Upsert Attendance_Logs Tab with Brief Attendance & Event Attendance
+    var logSheet = ss.getSheetByName('Attendance_Logs') || ss.insertSheet('Attendance_Logs');
+    if (logSheet.getLastRow() === 0) {
+      logSheet.appendRow([
+        'Synced At', 'Session Date', 'Session Title', 'Student ID', 'Team',
+        'Arabic Name', 'English Name', 'Phone', 'Brief Attendance', 'Event Attendance', 'Notes'
+      ]);
+      logSheet.getRange(1, 1, 1, 11)
+        .setFontWeight('bold')
+        .setBackground('#065f46')
+        .setFontColor('#ffffff');
+    }
+
+    var existingData = logSheet.getDataRange().getValues();
+    var filteredData = [existingData[0]];
+    for (var i = 1; i < existingData.length; i++) {
+      var rowDate = existingData[i][1];
+      if (rowDate instanceof Date) {
+        rowDate = Utilities.formatDate(rowDate, ss.getSpreadsheetTimeZone(), 'yyyy-MM-dd');
+      }
+      if (String(rowDate) !== String(payload.sessionDate)) {
+        filteredData.push(existingData[i]);
+      }
+    }
+
+    var nowStr = new Date().toISOString();
+    var newRows = (payload.attendance || []).map(function(a) {
+      return [
+        nowStr,
+        payload.sessionDate,
+        payload.sessionTitle || '',
+        a.id,
+        a.teamName || a.team,
+        a.nameAr,
+        a.nameEn,
+        "'" + (a.phone || ''),
+        String(a.briefStatus || 'unmarked').toUpperCase(),
+        String(a.eventStatus || 'unmarked').toUpperCase(),
+        a.note || ''
+      ];
+    });
+
+    logSheet.clear();
+    var allRows = filteredData.concat(newRows);
+    if (allRows.length > 0) {
+      logSheet.getRange(1, 1, allRows.length, 11).setValues(allRows);
+      logSheet.getRange(1, 1, 1, 11)
+        .setFontWeight('bold')
+        .setBackground('#065f46')
+        .setFontColor('#ffffff');
+    }
+
+    return ContentService
+      .createTextOutput(JSON.stringify({ status: 'success', syncedAt: nowStr }))
+      .setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    return ContentService
+      .createTextOutput(JSON.stringify({ status: 'error', message: err.toString() }))
+      .setMimeType(ContentService.MimeType.JSON);
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function doGet(e) {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var rosterSheet = ss.getSheetByName('Roster');
+  var students = [];
+  if (rosterSheet && rosterSheet.getLastRow() > 1) {
+    var data = rosterSheet.getDataRange().getValues();
+    for (var i = 1; i < data.length; i++) {
+      students.push({
+        id: Number(data[i][0]) || i,
+        team: String(data[i][1] || 'ali').trim(),
+        teamName: String(data[i][2] || '').trim(),
+        nameAr: String(data[i][3] || '').trim(),
+        nameEn: String(data[i][4] || '').trim(),
+        major: String(data[i][5] || '').trim(),
+        phone: String(data[i][6] || '').replace(/^'/, '').trim(),
+        nationalId: String(data[i][7] || '').replace(/^'/, '').trim(),
+        address: String(data[i][8] || '').trim(),
+        idValidity: String(data[i][9] || '').trim()
+      });
+    }
+  }
+  return ContentService
+    .createTextOutput(JSON.stringify({ status: 'success', students: students }))
+    .setMimeType(ContentService.MimeType.JSON);
+}`;
+
+    // =========================================================================
+    // 2. BILINGUAL DICTIONARY (ENGLISH / ARABIC)
+    // =========================================================================
+    const I18N = {
+      en: {
+        navTitle: 'Executive Attendance Hub',
+        navSubtitle: (members, teams) => `${members} Members • ${teams} Active Teams`,
+        openSheetBtn: 'Open Sheet',
+        gsheetsBtn: 'Google Sheets',
+        addMemberBtn: 'Add Member',
+        historyBtn: 'Saved Sessions',
+        langSwitch: 'العربية',
+        sessionDate: 'Session Date',
+        sessionTitle: 'Session / Event Title',
+        sessionPlaceholder: 'e.g., Brief & Event Attendance',
+        defaultSessionTitle: 'Brief & Event Attendance',
+        syncNowBtn: 'Sync to Sheet',
+        copyWA: 'Copy WhatsApp Report',
+        exportCSV: 'Export CSV / Excel',
+        totalRoster: 'Total Roster',
+        present: 'Attend',
+        late: 'Late',
+        excused: 'Excused',
+        absent: 'Absent',
+        briefLbl: 'Brief',
+        eventLbl: 'Event',
+        briefAttend: 'Brief Attend',
+        briefAbsent: 'Brief Absent',
+        eventAttend: 'Event Attend',
+        eventAbsent: 'Event Absent',
+        unmarked: 'Unmarked',
+        all: 'All',
+        attendanceRate: 'Brief Attendance Rate (Attend)',
+        autoSaved: 'Auto-saved & Sheet-synced',
+        teamsHeading: 'Teams Overview & Filters',
+        manageTeamsBtn: '+ New / Manage Teams',
+        allTeams: 'All Teams',
+        searchPlaceholder: 'Search by Arabic/English name, phone, National ID, or major...',
+        markVisible: 'Mark Visible Attend',
+        resetSession: 'Reset Session',
+        showingCount: (shown, total) => `Showing ${shown} of ${total} students`,
+        emptyTitle: 'No matching students found',
+        emptyDesc: 'Try adjusting your search query, switching team tabs, or clearing the status filter.',
+        resetFilters: 'Reset Filters',
+        profileBtn: 'Details & Note',
+        noteBadge: 'Note',
+        modalStatusLbl: 'Brief Attendance',
+        modalEventStatusLbl: 'Event Attendance',
+        modalMajorLbl: 'University / Major',
+        modalPhoneLbl: 'Phone Number',
+        modalNidLbl: 'National ID',
+        modalAddressLbl: 'Address',
+        modalValidityLbl: 'ID Validity',
+        modalNotesLbl: 'Session Notes / Excuse Reason',
+        modalNotesPlaceholder: 'Add optional notes (e.g., arriving late for event, excuse)...',
+        modalEditBtn: 'Edit Info',
+        modalDeleteBtn: 'Remove',
+        modalDone: 'Done',
+        mformTitleAdd: 'Add New Member',
+        mformTitleEdit: 'Edit Member Details',
+        mformSubtitle: 'Add a student to an existing team or create a new team on the fly',
+        mformLblAr: 'Full Name (Arabic) *',
+        mformLblEn: 'Full Name (English) *',
+        mformLblTeam: 'Assigned Team *',
+        mformCreateTeamOpt: '+ Create New Team...',
+        mformLblNewTeamEn: 'New Team Name (EN) *',
+        mformLblNewTeamAr: 'New Team Name (AR)',
+        mformLblNewTeamColor: 'Badge Color',
+        mformLblPhone: 'Phone Number *',
+        mformLblNid: 'National ID',
+        mformLblMajor: 'University / Major *',
+        mformLblAddress: 'Address (Optional)',
+        mformLblValidity: 'ID Validity Date (Optional)',
+        mformBtnCancel: 'Cancel',
+        mformBtnSave: 'Save Member',
+        tmodalTitle: 'Manage & Create Teams',
+        tmodalSubtitle: 'Create new teams or customize existing ones',
+        tmodalCreateHeading: 'Create New Team',
+        tmodalLblEn: 'Team Name (English) *',
+        tmodalLblAr: 'Team Name (Arabic)',
+        tmodalLblColor: 'Team Color',
+        tmodalBtnAdd: '+ Add Team',
+        tmodalListHeading: 'Active Teams',
+        tmodalBtnDone: 'Done',
+        gsTitle: 'Google Sheets Live Integration',
+        gsSubtitle: `Linked to Sheet ID: ${LINKED_SPREADSHEET_ID}`,
+        gsLinkedLbl: 'Linked Spreadsheet:',
+        gsLinkText: 'Open in Google Sheets',
+        gsLblUrl: '1. Google Apps Script Web App URL',
+        gsConnected: 'Connected',
+        gsNotConnected: 'Add Web App URL',
+        gsBtnSaveUrl: 'Save URL',
+        gsLblAutoSync: 'Auto-Push on Every Action',
+        gsDescAutoSync: 'Automatically syncs every Brief & Event attendance mark, note, member edit, or team change to your sheet',
+        gsBtnPush: 'Push Roster & Session to Sheet',
+        gsBtnPull: 'Pull Roster & Data from Sheet',
+        gsLblSetup: '2. Paste This Script into Your Google Sheet (Code.gs)',
+        gsBtnCopyCode: 'Copy Apps Script',
+        gsBtnClose: 'Close',
+        histTitle: 'Saved Attendance Sessions',
+        histSubtitle: 'Switch between saved dates or inspect attendance history',
+        histStorageNote: 'Stored locally & synced with Google Sheets',
+        histClose: 'Close',
+        histLoad: 'Open Session',
+        histCurrent: 'Active',
+        histDelete: 'Delete',
+        confirmTitle: 'Reset Session Attendance?',
+        confirmDesc: 'This will clear all Brief and Event Attend / Absent marks for the current date. This action cannot be undone.',
+        confirmCancel: 'Cancel',
+        confirmProceed: 'Yes, Reset All',
+        toastCopiedWA: 'WhatsApp attendance summary copied to clipboard!',
+        toastExportedCSV: 'Excel / CSV attendance report downloaded!',
+        toastMarkedPresent: (count) => `Marked ${count} visible student(s) as Attend`,
+        toastResetDone: 'Session attendance has been reset',
+        toastCopiedField: (label) => `${label} copied to clipboard`,
+        toastSessionLoaded: (date) => `Loaded session for ${date}`,
+        toastSessionDeleted: 'Saved session deleted',
+        toastMemberSaved: 'Member saved & queued for Google Sheet sync!',
+        toastMemberRemoved: 'Member removed from roster',
+        toastTeamCreated: (name) => `Team "${name}" created!`,
+        toastTeamDeleted: 'Team deleted',
+        toastTeamNotEmpty: 'Move or remove members in this team before deleting it.',
+        toastSheetsUrlSaved: 'Google Sheets Web App URL saved!',
+        toastSheetsMissingUrl: 'Paste your deployed Apps Script Web App URL in Google Sheets settings first.',
+        toastSheetsPushed: 'Synced Roster, Brief & Event Attendance to Google Sheet!',
+        toastSheetsPulled: (count) => `Pulled ${count} member(s) from Google Sheet!`,
+        toastSheetsError: 'Could not reach Google Sheet Web App. Make sure access is set to Anyone.',
+        toastScriptCopied: 'Google Apps Script (Code.gs) copied to clipboard!',
+        presentShort: 'Attend'
+      },
+      ar: {
+        navTitle: 'منصة إدارة الحضور والفرق',
+        navSubtitle: (members, teams) => `${members} عضو • ${teams} فرق نشطة`,
+        openSheetBtn: 'فتح الشيت',
+        gsheetsBtn: 'جوجل شيت',
+        addMemberBtn: 'إضافة عضو',
+        historyBtn: 'السجل المحفوظ',
+        langSwitch: 'English',
+        sessionDate: 'تاريخ الجلسة / التدريب',
+        sessionTitle: 'عنوان الجلسة / الحدث',
+        sessionPlaceholder: 'مثال: حضور البريف والإيفنت',
+        defaultSessionTitle: 'حضور البريف والإيفنت',
+        syncNowBtn: 'مزامنة مع الشيت',
+        copyWA: 'نسخ تقرير واتساب',
+        exportCSV: 'تصدير إكسل / CSV',
+        totalRoster: 'إجمالي الأعضاء',
+        present: 'حاضر (Attend)',
+        late: 'متأخر',
+        excused: 'معتذر',
+        absent: 'غائب (Absent)',
+        briefLbl: 'البريف',
+        eventLbl: 'الإيفنت',
+        briefAttend: 'حاضر بريف',
+        briefAbsent: 'غائب بريف',
+        eventAttend: 'حاضر إيفنت',
+        eventAbsent: 'غائب إيفنت',
+        unmarked: 'غير مسجل',
+        all: 'الكل',
+        attendanceRate: 'نسبة حضور البريف (Attend)',
+        autoSaved: 'حفظ تلقائي ومزامنة مع الشيت',
+        teamsHeading: 'الفرق والتصفية حسب الفريق',
+        manageTeamsBtn: '+ فريق جديد / إدارة الفرق',
+        allTeams: 'جميع الفرق',
+        searchPlaceholder: 'ابحث بالاسم بالعربية أو الإنجليزية، رقم الهاتف، الرقم القومي، أو الكلية...',
+        markVisible: 'تحضير الظاهرين',
+        resetSession: 'إعادة ضبط الجلسة',
+        showingCount: (shown, total) => `عرض ${shown} من أصل ${total} طالب`,
+        emptyTitle: 'لا توجد نتائج مطابقة',
+        emptyDesc: 'جرب تغيير كلمات البحث، أو التنقل بين الفرق، أو إزالة فلتر الحالة.',
+        resetFilters: 'إعادة ضبط الفلاتر',
+        profileBtn: 'التفاصيل وملاحظة',
+        noteBadge: 'ملاحظة',
+        modalStatusLbl: 'حضور البريف (Brief)',
+        modalEventStatusLbl: 'حضور الإيفنت (Event)',
+        modalMajorLbl: 'الجامعة / التخصص',
+        modalPhoneLbl: 'رقم الهاتف',
+        modalNidLbl: 'الرقم القومي',
+        modalAddressLbl: 'العنوان',
+        modalValidityLbl: 'تاريخ سريان البطاقة',
+        modalNotesLbl: 'ملاحظات الجلسة / سبب الغياب',
+        modalNotesPlaceholder: 'أضف ملاحظة اختيارية...',
+        modalEditBtn: 'تعديل البيانات',
+        modalDeleteBtn: 'حذف العضو',
+        modalDone: 'تم',
+        mformTitleAdd: 'إضافة عضو جديد',
+        mformTitleEdit: 'تعديل بيانات العضو',
+        mformSubtitle: 'أضف طالباً إلى فريق حالي أو أنشئ فريقاً جديداً مباشرة',
+        mformLblAr: 'الاسم الكامل (بالعربية) *',
+        mformLblEn: 'الاسم الكامل (بالإنجليزية) *',
+        mformLblTeam: 'الفريق التابع له *',
+        mformCreateTeamOpt: '+ إنشاء فريق جديد...',
+        mformLblNewTeamEn: 'اسم الفريق الجديد (إنجليزي) *',
+        mformLblNewTeamAr: 'اسم الفريق الجديد (عربي)',
+        mformLblNewTeamColor: 'لون الشارة',
+        mformLblPhone: 'رقم الهاتف *',
+        mformLblNid: 'الرقم القومي',
+        mformLblMajor: 'الجامعة / الكلية *',
+        mformLblAddress: 'العنوان (اختياري)',
+        mformLblValidity: 'تاريخ انتهاء البطاقة (اختياري)',
+        mformBtnCancel: 'إلغاء',
+        mformBtnSave: 'حفظ العضو',
+        tmodalTitle: 'إدارة وإنشاء الفرق',
+        tmodalSubtitle: 'أضف فرقاً جديدة أو عدّل الفرق الحالية',
+        tmodalCreateHeading: 'إنشاء فريق جديد',
+        tmodalLblEn: 'اسم الفريق (بالإنجليزية) *',
+        tmodalLblAr: 'اسم الفريق (بالعربية)',
+        tmodalLblColor: 'لون الفريق',
+        tmodalBtnAdd: '+ إضافة الفريق',
+        tmodalListHeading: 'الفرق الحالية',
+        tmodalBtnDone: 'تم',
+        gsTitle: 'الربط المباشر مع Google Sheets',
+        gsSubtitle: `مرتبط بملف الشيت: ${LINKED_SPREADSHEET_ID}`,
+        gsLinkedLbl: 'ملف الشيت المرتبط:',
+        gsLinkText: 'فتح في Google Sheets',
+        gsLblUrl: '١. رابط تطبيق الويب (Google Apps Script Web App URL)',
+        gsConnected: 'متصل',
+        gsNotConnected: 'أضف رابط Web App',
+        gsBtnSaveUrl: 'حفظ الرابط',
+        gsLblAutoSync: 'مزامنة تلقائية عند كل إجراء',
+        gsDescAutoSync: 'يرسل تلقائياً حضور البريف والإيفنت والملاحظات وتعديلات الأعضاء والفرق إلى الشيت',
+        gsBtnPush: 'رفع القائمة والجلسة إلى الشيت',
+        gsBtnPull: 'سحب البيانات والأعضاء من الشيت',
+        gsLblSetup: '٢. انسخ هذا الكود والصقه في ملف الشيت (Code.gs)',
+        gsBtnCopyCode: 'نسخ كود السكربت',
+        gsBtnClose: 'إغلاق',
+        histTitle: 'سجل الجلسات المحفوظة',
+        histSubtitle: 'تنقل بين التواريخ المحفوظة أو راجع سجل الحضور السابق',
+        histStorageNote: 'يتم الحفظ محلياً ومزامنته مع Google Sheets',
+        histClose: 'إغلاق',
+        histLoad: 'فتح الجلسة',
+        histCurrent: 'الجلسة الحالية',
+        histDelete: 'حذف',
+        confirmTitle: 'إعادة ضبط حضور الجلسة؟',
+        confirmDesc: 'سيتم مسح جميع حالات الحضور والغياب للبريف والإيفنت والملاحظات لهذا التاريخ.',
+        confirmCancel: 'إلغاء',
+        confirmProceed: 'نعم، إعادة الضبط',
+        toastCopiedWA: 'تم نسخ ملخص حضور البريف والإيفنت بصيغة واتساب!',
+        toastExportedCSV: 'تم تحميل ملف تقرير الحضور (CSV / Excel)!',
+        toastMarkedPresent: (count) => `تم تسجيل حضور البريف لـ ${count} طالب بنجاح`,
+        toastResetDone: 'تمت إعادة ضبط حضور الجلسة',
+        toastCopiedField: (label) => `تم نسخ ${label}`,
+        toastSessionLoaded: (date) => `تم تحميل جلسة بتاريخ ${date}`,
+        toastSessionDeleted: 'تم حذف الجلسة من السجل',
+        toastMemberSaved: 'تم حفظ بيانات العضو ومزامنتها!',
+        toastMemberRemoved: 'تم حذف العضو من القائمة',
+        toastTeamCreated: (name) => `تم إنشاء فريق "${name}" بنجاح!`,
+        toastTeamDeleted: 'تم حذف الفريق',
+        toastTeamNotEmpty: 'يرجى نقل أو حذف الأعضاء داخل هذا الفريق أولاً قبل حذفه.',
+        toastSheetsUrlSaved: 'تم حفظ رابط Google Sheets بنجاح!',
+        toastSheetsMissingUrl: 'يرجى لصق رابط Web App أولاً من نافذة جوجل شيت.',
+        toastSheetsPushed: 'تمت مزامنة القائمة وحضور البريف والإيفنت مع Google Sheet!',
+        toastSheetsPulled: (count) => `تم سحب ${count} عضو من Google Sheet!`,
+        toastSheetsError: 'تعذر الوصول إلى رابط Web App. تأكد من اختيار Anyone في النشر.',
+        toastScriptCopied: 'تم نسخ كود Google Apps Script!',
+        presentShort: 'حاضر'
+      }
+    };
+
+    // =========================================================================
+    // 3. APPLICATION STATE & STORAGE MANAGEMENT
+    // =========================================================================
+    const STORAGE_KEY = 'roster_attendance_hub_v2';
+
+    function getTodayISO() {
+      const now = new Date();
+      const offset = now.getTimezoneOffset();
+      const local = new Date(now.getTime() - offset * 60 * 1000);
+      return local.toISOString().split('T')[0];
+    }
+
+    let state = {
+      lang: 'en',
+      currentDate: getTodayISO(),
+      selectedTeam: 'all',
+      selectedStatus: 'all',
+      searchQuery: '',
+      activeStudentId: null,
+      teams: JSON.parse(JSON.stringify(DEFAULT_TEAMS)),
+      students: JSON.parse(JSON.stringify(DEFAULT_STUDENTS)),
+      sessions: {},
+      sheetsConfig: {
+        spreadsheetId: LINKED_SPREADSHEET_ID,
+        sheetUrl: LINKED_SPREADSHEET_URL,
+        webhookUrl: '',
+        autoSync: true,
+        lastSyncAt: ''
+      }
+    };
+
+    function loadFromStorage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('roster_attendance_hub_v1');
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed.lang) state.lang = parsed.lang;
+          if (Array.isArray(parsed.teams) && parsed.teams.length > 0) state.teams = parsed.teams;
+          if (Array.isArray(parsed.students) && parsed.students.length > 0) state.students = parsed.students;
+          if (parsed.sessions && typeof parsed.sessions === 'object') state.sessions = parsed.sessions;
+          if (parsed.sheetsConfig && typeof parsed.sheetsConfig === 'object') {
+            state.sheetsConfig = {
+              ...state.sheetsConfig,
+              ...parsed.sheetsConfig,
+              spreadsheetId: LINKED_SPREADSHEET_ID,
+              sheetUrl: LINKED_SPREADSHEET_URL
+            };
+          }
+        }
+      } catch (err) {
+        console.error('Failed to read from localStorage:', err);
+      }
+      ensureSessionExists(state.currentDate);
+    }
+
+    function saveToStorage(triggerAutoSync = false) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          lang: state.lang,
+          teams: state.teams,
+          students: state.students,
+          sessions: state.sessions,
+          sheetsConfig: state.sheetsConfig
+        }));
+        updateSavedBadge();
+        updateSheetsStatusIndicator();
+        if (triggerAutoSync && state.sheetsConfig.webhookUrl && state.sheetsConfig.autoSync) {
+          pushToGoogleSheets(true);
+        }
+      } catch (err) {
+        console.error('Failed to save to localStorage:', err);
+      }
+    }
+
+    function ensureSessionExists(dateStr) {
+      if (!state.sessions[dateStr]) {
+        state.sessions[dateStr] = {
+          title: I18N[state.lang].defaultSessionTitle,
+          records: {},
+          updatedAt: new Date().toISOString()
+        };
+      }
+    }
+
+    function getCurrentSession() {
+      ensureSessionExists(state.currentDate);
+      return state.sessions[state.currentDate];
+    }
+
+    function getStudentRecord(studentId) {
+      const session = getCurrentSession();
+      const raw = session.records[studentId] || {};
+      const legacyStatus = raw.status && ['present', 'absent'].includes(raw.status) ? raw.status : 'unmarked';
+      return {
+        briefStatus: raw.briefStatus || legacyStatus,
+        eventStatus: raw.eventStatus || 'unmarked',
+        note: raw.note || ''
+      };
+    }
+
+    function getTeamDisplayName(teamObj) {
+      if (!teamObj) return '';
+      return state.lang === 'ar' ? (teamObj.nameAr || teamObj.nameEn) : (teamObj.nameEn || teamObj.nameAr);
+    }
+
+    function getTeamById(teamKey) {
+      return state.teams.find(tm => tm.id === teamKey) || {
+        id: teamKey,
+        nameEn: teamKey,
+        nameAr: teamKey,
+        color: 'indigo',
+        icon: 'users'
+      };
+    }
+
+    // =========================================================================
+    // 4. CORE ATTENDANCE & FILTER LOGIC (BRIEF & EVENT: ATTEND / ABSENT)
+    // =========================================================================
+    function setTrackStatus(studentId, track, newStatus) {
+      const session = getCurrentSession();
+      const existing = getStudentRecord(studentId);
+      const key = track === 'event' ? 'eventStatus' : 'briefStatus';
+      const finalStatus = (existing[key] === newStatus) ? 'unmarked' : newStatus;
+      session.records[studentId] = {
+        briefStatus: track === 'brief' ? finalStatus : existing.briefStatus,
+        eventStatus: track === 'event' ? finalStatus : existing.eventStatus,
+        note: existing.note || ''
+      };
+      session.updatedAt = new Date().toISOString();
+      saveToStorage(true);
+      renderAll();
+
+      if (state.activeStudentId === studentId) {
+        renderModalStatusButtons(studentId);
+      }
+    }
+
+    function saveStudentNote(noteText) {
+      if (!state.activeStudentId) return;
+      const session = getCurrentSession();
+      const existing = getStudentRecord(state.activeStudentId);
+      session.records[state.activeStudentId] = {
+        ...existing,
+        note: noteText
+      };
+      session.updatedAt = new Date().toISOString();
+      saveToStorage(true);
+      renderRosterGrid();
+    }
+
+    function getFilteredStudents() {
+      const q = state.searchQuery.trim().toLowerCase();
+      return state.students.filter(student => {
+        if (state.selectedTeam !== 'all' && student.team !== state.selectedTeam) return false;
+        const rec = getStudentRecord(student.id);
+        if (state.selectedStatus === 'brief_present' && rec.briefStatus !== 'present') return false;
+        if (state.selectedStatus === 'brief_absent' && rec.briefStatus !== 'absent') return false;
+        if (state.selectedStatus === 'event_present' && rec.eventStatus !== 'present') return false;
+        if (state.selectedStatus === 'event_absent' && rec.eventStatus !== 'absent') return false;
+        if (state.selectedStatus === 'unmarked' && (rec.briefStatus !== 'unmarked' || rec.eventStatus !== 'unmarked')) return false;
+        if (q) {
+          const haystack = `${student.nameAr} ${student.nameEn} ${student.phone} ${student.nationalId} ${student.major} ${student.address || ''}`.toLowerCase();
+          if (!haystack.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    function markVisiblePresent() {
+      const visible = getFilteredStudents();
+      if (visible.length === 0) return;
+      const session = getCurrentSession();
+      visible.forEach(student => {
+        const existing = getStudentRecord(student.id);
+        session.records[student.id] = {
+          ...existing,
+          briefStatus: 'present'
+        };
+      });
+      session.updatedAt = new Date().toISOString();
+      saveToStorage(true);
+      renderAll();
+      showToast(I18N[state.lang].toastMarkedPresent(visible.length), 'success');
+    }
+
+    function openConfirmResetModal() {
+      document.getElementById('confirm-modal').classList.remove('hidden');
+    }
+
+    function closeConfirmModal() {
+      document.getElementById('confirm-modal').classList.add('hidden');
+    }
+
+    function executeResetSession() {
+      const session = getCurrentSession();
+      session.records = {};
+      session.updatedAt = new Date().toISOString();
+      saveToStorage(true);
+      closeConfirmModal();
+      renderAll();
+      showToast(I18N[state.lang].toastResetDone, 'info');
+    }
+
+    // =========================================================================
+    // 5. DYNAMIC TEAM & MEMBER MANAGEMENT (ADD / EDIT / DELETE)
+    // =========================================================================
+    function createTeamInternal(nameEn, nameAr, color = 'purple') {
+      const cleanEn = nameEn.trim();
+      const cleanAr = (nameAr || '').trim() || cleanEn;
+      const slugBase = cleanEn.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '') || 'team';
+      let uniqueId = slugBase;
+      let counter = 2;
+      while (state.teams.some(t => t.id === uniqueId)) {
+        uniqueId = `${slugBase}_${counter++}`;
+      }
+      const newTeam = { id: uniqueId, nameEn: cleanEn, nameAr: cleanAr, color, icon: 'users', builtIn: false };
+      state.teams.push(newTeam);
+      return newTeam;
+    }
+
+    function openMemberFormModal(studentToEdit = null) {
+      const t = I18N[state.lang];
+      const isEdit = Boolean(studentToEdit);
+      document.getElementById('mform-title').textContent = isEdit ? t.mformTitleEdit : t.mformTitleAdd;
+      document.getElementById('mform-subtitle').textContent = t.mformSubtitle;
+      document.getElementById('mform-id').value = isEdit ? studentToEdit.id : '';
+      document.getElementById('mform-name-ar').value = isEdit ? studentToEdit.nameAr : '';
+      document.getElementById('mform-name-en').value = isEdit ? studentToEdit.nameEn : '';
+      document.getElementById('mform-phone').value = isEdit ? studentToEdit.phone : '';
+      document.getElementById('mform-nid').value = isEdit ? (studentToEdit.nationalId || '') : '';
+      document.getElementById('mform-major').value = isEdit ? studentToEdit.major : '';
+      document.getElementById('mform-address').value = isEdit ? (studentToEdit.address || '') : '';
+      document.getElementById('mform-validity').value = isEdit ? (studentToEdit.idValidity || '') : '';
+
+      const teamSelect = document.getElementById('mform-team');
+      teamSelect.innerHTML = state.teams.map(tm =>
+        `<option value="${tm.id}">${escapeHTML(getTeamDisplayName(tm))}</option>`
+      ).join('') + `<option value="__new__">${t.mformCreateTeamOpt}</option>`;
+
+      if (isEdit) {
+        teamSelect.value = studentToEdit.team;
+      } else if (state.selectedTeam !== 'all') {
+        teamSelect.value = state.selectedTeam;
+      } else {
+        teamSelect.value = state.teams[0]?.id || '__new__';
+      }
+
+      toggleInlineNewTeam(teamSelect.value);
+      document.getElementById('member-form-modal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function toggleInlineNewTeam(val) {
+      const box = document.getElementById('inline-new-team-box');
+      const enInput = document.getElementById('mform-newteam-en');
+      if (val === '__new__') {
+        box.classList.remove('hidden');
+        enInput.required = true;
+      } else {
+        box.classList.add('hidden');
+        enInput.required = false;
+      }
+    }
+
+    function closeMemberFormModal() {
+      document.getElementById('member-form-modal').classList.add('hidden');
+    }
+
+    function handleMemberFormSubmit(e) {
+      e.preventDefault();
+      const t = I18N[state.lang];
+      const editIdRaw = document.getElementById('mform-id').value;
+      const nameAr = document.getElementById('mform-name-ar').value.trim();
+      const nameEn = document.getElementById('mform-name-en').value.trim();
+      let teamId = document.getElementById('mform-team').value;
+      const phone = document.getElementById('mform-phone').value.trim();
+      const nationalId = document.getElementById('mform-nid').value.trim();
+      const major = document.getElementById('mform-major').value.trim();
+      const address = document.getElementById('mform-address').value.trim();
+      const idValidity = document.getElementById('mform-validity').value.trim();
+
+      if (teamId === '__new__') {
+        const newTeamEn = document.getElementById('mform-newteam-en').value.trim();
+        const newTeamAr = document.getElementById('mform-newteam-ar').value.trim();
+        const newTeamColor = document.getElementById('mform-newteam-color').value;
+        if (!newTeamEn) return;
+        const created = createTeamInternal(newTeamEn, newTeamAr, newTeamColor);
+        teamId = created.id;
+        document.getElementById('mform-newteam-en').value = '';
+        document.getElementById('mform-newteam-ar').value = '';
+      }
+
+      if (editIdRaw) {
+        const editId = Number(editIdRaw);
+        const idx = state.students.findIndex(s => s.id === editId);
+        if (idx !== -1) {
+          state.students[idx] = { ...state.students[idx], team: teamId, nameAr, nameEn, phone, nationalId, major, address, idValidity };
+        }
+      } else {
+        const maxId = state.students.reduce((max, s) => Math.max(max, Number(s.id) || 0), 0);
+        state.students.push({ id: maxId + 1, team: teamId, nameAr, nameEn, phone, nationalId, major, address, idValidity });
+      }
+
+      saveToStorage(true);
+      closeMemberFormModal();
+      renderAll();
+      showToast(t.toastMemberSaved, 'success');
+    }
+
+    function editActiveStudent() {
+      const student = state.students.find(s => s.id === state.activeStudentId);
+      if (!student) return;
+      closeStudentModal();
+      openMemberFormModal(student);
+    }
+
+    function confirmDeleteActiveStudent() {
+      const student = state.students.find(s => s.id === state.activeStudentId);
+      if (!student) return;
+      state.students = state.students.filter(s => s.id !== student.id);
+      Object.values(state.sessions).forEach(sess => {
+        if (sess.records && sess.records[student.id]) delete sess.records[student.id];
+      });
+      closeStudentModal();
+      saveToStorage(true);
+      renderAll();
+      showToast(I18N[state.lang].toastMemberRemoved, 'info');
+    }
+
+    function openTeamModal() {
+      renderTeamModalList();
+      document.getElementById('team-modal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeTeamModal() {
+      document.getElementById('team-modal').classList.add('hidden');
+    }
+
+    function handleCreateTeamSubmit(e) {
+      e.preventDefault();
+      const nameEn = document.getElementById('tmodal-name-en').value.trim();
+      const nameAr = document.getElementById('tmodal-name-ar').value.trim();
+      const color = document.getElementById('tmodal-color').value;
+      if (!nameEn) return;
+
+      const created = createTeamInternal(nameEn, nameAr, color);
+      document.getElementById('tmodal-name-en').value = '';
+      document.getElementById('tmodal-name-ar').value = '';
+      saveToStorage(true);
+      renderTeamModalList();
+      renderAll();
+      showToast(I18N[state.lang].toastTeamCreated(getTeamDisplayName(created)), 'success');
+    }
+
+    function deleteCustomTeam(teamId) {
+      const t = I18N[state.lang];
+      const memberCount = state.students.filter(s => s.team === teamId).length;
+      if (memberCount > 0) {
+        showToast(t.toastTeamNotEmpty, 'info');
+        return;
+      }
+      state.teams = state.teams.filter(tm => tm.id !== teamId);
+      if (state.selectedTeam === teamId) state.selectedTeam = 'all';
+      saveToStorage(true);
+      renderTeamModalList();
+      renderAll();
+      showToast(t.toastTeamDeleted, 'info');
+    }
+
+    function renderTeamModalList() {
+      const container = document.getElementById('tmodal-teams-list');
+      container.innerHTML = state.teams.map(tm => {
+        const count = state.students.filter(s => s.team === tm.id).length;
+        const badgeStyle = getTeamColorStyles(tm.color).badge;
+        return `
+          <div class="flex items-center justify-between gap-3 p-3 rounded-xl border border-slate-200 bg-white">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-bold border ${badgeStyle}">
+                ${escapeHTML(getTeamDisplayName(tm))}
+              </span>
+              <span class="text-xs font-semibold text-slate-500">(${count})</span>
+            </div>
+            ${!tm.builtIn ? `
+              <button
+                onclick="deleteCustomTeam('${tm.id}')"
+                class="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50 border border-rose-200 transition cursor-pointer"
+                title="Delete empty team"
+              >
+                <i data-lucide="trash-2" class="w-4 h-4"></i>
+              </button>
+            ` : `<span class="text-[11px] text-slate-400 font-semibold">Core</span>`}
+          </div>
+        `;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    // =========================================================================
+    // 6. GOOGLE SHEETS LIVE SYNC (PUSH & PULL)
+    // =========================================================================
+    function updateSheetsStatusIndicator() {
+      const dot = document.getElementById('gsheets-status-dot');
+      const badge = document.getElementById('gs-conn-badge');
+      const t = I18N[state.lang];
+      const hasUrl = Boolean(state.sheetsConfig.webhookUrl && state.sheetsConfig.webhookUrl.trim());
+
+      if (dot) {
+        dot.className = hasUrl
+          ? 'w-2 h-2 rounded-full bg-emerald-500 animate-pulse'
+          : 'w-2 h-2 rounded-full bg-amber-500';
+      }
+      if (badge) {
+        badge.textContent = hasUrl ? t.gsConnected : t.gsNotConnected;
+        badge.className = hasUrl
+          ? 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800'
+          : 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800';
+      }
+    }
+
+    function openSheetsModal() {
+      document.getElementById('gs-webhook-input').value = state.sheetsConfig.webhookUrl || '';
+      document.getElementById('gs-autosync-toggle').checked = Boolean(state.sheetsConfig.autoSync);
+      document.getElementById('gs-script-preview').textContent = APPS_SCRIPT_CODE;
+      updateSheetsStatusIndicator();
+      const lastSyncEl = document.getElementById('gs-last-sync-text');
+      if (state.sheetsConfig.lastSyncAt) {
+        lastSyncEl.textContent = `Last synced (${state.sheetsConfig.spreadsheetId}): ${new Date(state.sheetsConfig.lastSyncAt).toLocaleString()}`;
+      } else {
+        lastSyncEl.textContent = `Linked Sheet ID: ${state.sheetsConfig.spreadsheetId}`;
+      }
+      document.getElementById('sheets-modal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeSheetsModal() {
+      document.getElementById('sheets-modal').classList.add('hidden');
+    }
+
+    function saveSheetsUrl() {
+      const url = document.getElementById('gs-webhook-input').value.trim();
+      state.sheetsConfig.webhookUrl = url;
+      saveToStorage(false);
+      updateSheetsStatusIndicator();
+      showToast(I18N[state.lang].toastSheetsUrlSaved, 'success');
+    }
+
+    function toggleSheetsAutoSync(enabled) {
+      state.sheetsConfig.autoSync = enabled;
+      saveToStorage(false);
+    }
+
+    function copyAppsScriptCode() {
+      copyTextToClipboard(APPS_SCRIPT_CODE, () => {
+        showToast(I18N[state.lang].toastScriptCopied, 'success');
+      });
+    }
+
+    async function pushToGoogleSheets(silent = false) {
+      const t = I18N[state.lang];
+      const url = (state.sheetsConfig.webhookUrl || '').trim();
+      if (!url) {
+        if (!silent) {
+          showToast(t.toastSheetsMissingUrl, 'info');
+          openSheetsModal();
+        }
+        return;
+      }
+
+      const session = getCurrentSession();
+      const payload = {
+        spreadsheetId: LINKED_SPREADSHEET_ID,
+        sessionDate: state.currentDate,
+        sessionTitle: session.title || t.defaultSessionTitle,
+        students: state.students.map(s => {
+          const tm = getTeamById(s.team);
+          return { ...s, teamName: tm.nameEn || s.team };
+        }),
+        attendance: state.students.map(s => {
+          const rec = getStudentRecord(s.id);
+          const tm = getTeamById(s.team);
+          return {
+            id: s.id,
+            team: s.team,
+            teamName: tm.nameEn || s.team,
+            nameAr: s.nameAr,
+            nameEn: s.nameEn,
+            phone: s.phone,
+            briefStatus: rec.briefStatus,
+            eventStatus: rec.eventStatus,
+            note: rec.note || ''
+          };
+        })
+      };
+
+      try {
+        await fetch(url, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+        state.sheetsConfig.lastSyncAt = new Date().toISOString();
+        saveToStorage(false);
+        const lastSyncEl = document.getElementById('gs-last-sync-text');
+        if (lastSyncEl) {
+          lastSyncEl.textContent = `Last synced (${LINKED_SPREADSHEET_ID}): ${new Date(state.sheetsConfig.lastSyncAt).toLocaleString()}`;
+        }
+        if (!silent) showToast(t.toastSheetsPushed, 'success');
+      } catch (err) {
+        console.error('Google Sheets push error:', err);
+        if (!silent) showToast(t.toastSheetsError, 'info');
+      }
+    }
+
+    async function pullFromGoogleSheets() {
+      const t = I18N[state.lang];
+      const url = (state.sheetsConfig.webhookUrl || '').trim();
+      if (!url) {
+        showToast(t.toastSheetsMissingUrl, 'info');
+        openSheetsModal();
+        return;
+      }
+
+      try {
+        const res = await fetch(url, { method: 'GET' });
+        const data = await res.json();
+        if (data && data.status === 'success' && Array.isArray(data.students) && data.students.length > 0) {
+          data.students.forEach(st => {
+            if (st.team && !state.teams.some(tm => tm.id === st.team)) {
+              state.teams.push({
+                id: st.team,
+                nameEn: st.teamName || st.team,
+                nameAr: st.teamName || st.team,
+                color: 'purple',
+                icon: 'users',
+                builtIn: false
+              });
+            }
+          });
+          state.students = data.students;
+          state.sheetsConfig.lastSyncAt = new Date().toISOString();
+          saveToStorage(false);
+          renderAll();
+          showToast(t.toastSheetsPulled(data.students.length), 'success');
+        } else {
+          showToast(t.toastSheetsError, 'info');
+        }
+      } catch (err) {
+        console.error('Google Sheets pull error:', err);
+        showToast(t.toastSheetsError, 'info');
+      }
+    }
+
+    // =========================================================================
+    // 7. UI EVENT HANDLERS & TRANSLATIONS
+    // =========================================================================
+    function handleDateChange(newDate) {
+      if (!newDate) return;
+      state.currentDate = newDate;
+      ensureSessionExists(newDate);
+      saveToStorage(false);
+      renderAll();
+    }
+
+    function handleTitleChange(newTitle) {
+      const session = getCurrentSession();
+      session.title = newTitle;
+      session.updatedAt = new Date().toISOString();
+      saveToStorage(true);
+    }
+
+    function handleSearch(val) {
+      state.searchQuery = val;
+      const clearBtn = document.getElementById('btn-clear-search');
+      if (val.trim().length > 0) clearBtn.classList.remove('hidden');
+      else clearBtn.classList.add('hidden');
+      renderRosterGrid();
+    }
+
+    function clearSearch() {
+      state.searchQuery = '';
+      const input = document.getElementById('search-input');
+      input.value = '';
+      document.getElementById('btn-clear-search').classList.add('hidden');
+      renderRosterGrid();
+    }
+
+    function setTeamFilter(teamId) {
+      state.selectedTeam = teamId;
+      renderTeamTabs();
+      renderRosterGrid();
+    }
+
+    function setStatusFilter(statusId) {
+      state.selectedStatus = statusId;
+      renderStatusPills();
+      renderRosterGrid();
+    }
+
+    function resetAllFilters() {
+      state.selectedTeam = 'all';
+      state.selectedStatus = 'all';
+      clearSearch();
+      renderTeamTabs();
+      renderStatusPills();
+      renderRosterGrid();
+    }
+
+    function toggleLanguage() {
+      state.lang = state.lang === 'en' ? 'ar' : 'en';
+      document.documentElement.lang = state.lang;
+      document.documentElement.dir = state.lang === 'ar' ? 'rtl' : 'ltr';
+      saveToStorage(false);
+      applyStaticTranslations();
+      renderAll();
+    }
+
+    function applyStaticTranslations() {
+      const t = I18N[state.lang];
+      document.getElementById('nav-title').textContent = t.navTitle;
+      document.getElementById('nav-subtitle').textContent = t.navSubtitle(state.students.length, state.teams.length);
+      document.getElementById('lbl-open-sheet').textContent = t.openSheetBtn;
+      document.getElementById('lbl-gsheets').textContent = t.gsheetsBtn;
+      document.getElementById('lbl-add-member').textContent = t.addMemberBtn;
+      document.getElementById('lbl-history').textContent = t.historyBtn;
+      document.getElementById('lbl-lang-switch').textContent = t.langSwitch;
+      document.getElementById('lbl-session-date').textContent = t.sessionDate;
+      document.getElementById('lbl-session-title').textContent = t.sessionTitle;
+      document.getElementById('session-title').placeholder = t.sessionPlaceholder;
+      document.getElementById('lbl-sync-now').textContent = t.syncNowBtn;
+      document.getElementById('lbl-copy-wa').textContent = t.copyWA;
+      document.getElementById('lbl-export-csv').textContent = t.exportCSV;
+
+      document.getElementById('kpi-total-lbl').textContent = t.totalRoster;
+      document.getElementById('kpi-present-lbl').textContent = t.briefAttend;
+      document.getElementById('kpi-absent-lbl').textContent = t.briefAbsent;
+      document.getElementById('kpi-event-attend-lbl').textContent = t.eventAttend;
+      document.getElementById('kpi-event-absent-lbl').textContent = t.eventAbsent;
+      document.getElementById('kpi-unmarked-lbl').textContent = t.unmarked;
+
+      document.getElementById('lbl-attendance-rate').textContent = t.attendanceRate;
+      document.getElementById('txt-auto-saved').textContent = t.autoSaved;
+
+      document.getElementById('lbl-teams-heading').textContent = t.teamsHeading;
+      document.getElementById('lbl-manage-teams').textContent = t.manageTeamsBtn;
+
+      document.getElementById('search-input').placeholder = t.searchPlaceholder;
+      document.getElementById('lbl-mark-visible').textContent = t.markVisible;
+      document.getElementById('lbl-reset-session').textContent = t.resetSession;
+
+      document.getElementById('empty-title').textContent = t.emptyTitle;
+      document.getElementById('empty-desc').textContent = t.emptyDesc;
+      document.getElementById('btn-reset-filters').textContent = t.resetFilters;
+
+      document.getElementById('modal-lbl-status').textContent = t.modalStatusLbl;
+      document.getElementById('modal-lbl-event-status').textContent = t.modalEventStatusLbl;
+      document.getElementById('modal-lbl-major').textContent = t.modalMajorLbl;
+      document.getElementById('modal-lbl-phone').textContent = t.modalPhoneLbl;
+      document.getElementById('modal-lbl-nid').textContent = t.modalNidLbl;
+      document.getElementById('modal-lbl-address').textContent = t.modalAddressLbl;
+      document.getElementById('modal-lbl-validity').textContent = t.modalValidityLbl;
+      document.getElementById('modal-lbl-notes').textContent = t.modalNotesLbl;
+      document.getElementById('modal-notes-input').placeholder = t.modalNotesPlaceholder;
+      document.getElementById('modal-btn-edit').textContent = t.modalEditBtn;
+      document.getElementById('modal-btn-delete').textContent = t.modalDeleteBtn;
+      document.getElementById('modal-btn-done').textContent = t.modalDone;
+
+      document.getElementById('mform-lbl-ar').textContent = t.mformLblAr;
+      document.getElementById('mform-lbl-en').textContent = t.mformLblEn;
+      document.getElementById('mform-lbl-team').textContent = t.mformLblTeam;
+      document.getElementById('mform-lbl-newteam-en').textContent = t.mformLblNewTeamEn;
+      document.getElementById('mform-lbl-newteam-ar').textContent = t.mformLblNewTeamAr;
+      document.getElementById('mform-lbl-newteam-color').textContent = t.mformLblNewTeamColor;
+      document.getElementById('mform-lbl-phone').textContent = t.mformLblPhone;
+      document.getElementById('mform-lbl-nid').textContent = t.mformLblNid;
+      document.getElementById('mform-lbl-major').textContent = t.mformLblMajor;
+      document.getElementById('mform-lbl-address').textContent = t.mformLblAddress;
+      document.getElementById('mform-lbl-validity').textContent = t.mformLblValidity;
+      document.getElementById('mform-btn-cancel').textContent = t.mformBtnCancel;
+      document.getElementById('mform-btn-save').textContent = t.mformBtnSave;
+
+      document.getElementById('tmodal-title').textContent = t.tmodalTitle;
+      document.getElementById('tmodal-subtitle').textContent = t.tmodalSubtitle;
+      document.getElementById('tmodal-create-heading').textContent = t.tmodalCreateHeading;
+      document.getElementById('tmodal-lbl-en').textContent = t.tmodalLblEn;
+      document.getElementById('tmodal-lbl-ar').textContent = t.tmodalLblAr;
+      document.getElementById('tmodal-lbl-color').textContent = t.tmodalLblColor;
+      document.getElementById('tmodal-btn-add').textContent = t.tmodalBtnAdd;
+      document.getElementById('tmodal-list-heading').textContent = t.tmodalListHeading;
+      document.getElementById('tmodal-btn-done').textContent = t.tmodalBtnDone;
+
+      document.getElementById('gs-modal-title').textContent = t.gsTitle;
+      document.getElementById('gs-modal-subtitle').textContent = t.gsSubtitle;
+      document.getElementById('gs-linked-lbl').textContent = t.gsLinkedLbl;
+      document.getElementById('gs-link-text').textContent = t.gsLinkText;
+      document.getElementById('gs-lbl-url').textContent = t.gsLblUrl;
+      document.getElementById('gs-btn-save-url').textContent = t.gsBtnSaveUrl;
+      document.getElementById('gs-lbl-autosync').textContent = t.gsLblAutoSync;
+      document.getElementById('gs-desc-autosync').textContent = t.gsDescAutoSync;
+      document.getElementById('gs-btn-push').textContent = t.gsBtnPush;
+      document.getElementById('gs-btn-pull').textContent = t.gsBtnPull;
+      document.getElementById('gs-lbl-setup').textContent = t.gsLblSetup;
+      document.getElementById('gs-btn-copy-code').textContent = t.gsBtnCopyCode;
+      document.getElementById('gs-btn-close').textContent = t.gsBtnClose;
+
+      document.getElementById('hist-modal-title').textContent = t.histTitle;
+      document.getElementById('hist-modal-subtitle').textContent = t.histSubtitle;
+      document.getElementById('hist-storage-note').textContent = t.histStorageNote;
+      document.getElementById('hist-btn-close').textContent = t.histClose;
+
+      document.getElementById('confirm-title').textContent = t.confirmTitle;
+      document.getElementById('confirm-desc').textContent = t.confirmDesc;
+      document.getElementById('confirm-btn-cancel').textContent = t.confirmCancel;
+      document.getElementById('confirm-btn-proceed').textContent = t.confirmProceed;
+    }
+
+    // =========================================================================
+    // 8. RENDER FUNCTIONS
+    // =========================================================================
+    function renderHeroMetrics() {
+      const t = I18N[state.lang];
+      const session = getCurrentSession();
+      document.getElementById('nav-subtitle').textContent = t.navSubtitle(state.students.length, state.teams.length);
+      document.getElementById('session-date').value = state.currentDate;
+      document.getElementById('session-title').value = session.title || '';
+
+      let briefAttend = 0, briefAbsent = 0, eventAttend = 0, eventAbsent = 0, unmarked = 0;
+      state.students.forEach(s => {
+        const rec = getStudentRecord(s.id);
+        if (rec.briefStatus === 'present') briefAttend++;
+        else if (rec.briefStatus === 'absent') briefAbsent++;
+        if (rec.eventStatus === 'present') eventAttend++;
+        else if (rec.eventStatus === 'absent') eventAbsent++;
+        if (rec.briefStatus === 'unmarked' && rec.eventStatus === 'unmarked') unmarked++;
+      });
+
+      const total = state.students.length;
+      const rate = total > 0 ? Math.round((briefAttend / total) * 100) : 0;
+
+      document.getElementById('kpi-total').textContent = total;
+      document.getElementById('kpi-present').textContent = briefAttend;
+      document.getElementById('kpi-absent').textContent = briefAbsent;
+      document.getElementById('kpi-event-attend').textContent = eventAttend;
+      document.getElementById('kpi-event-absent').textContent = eventAbsent;
+      document.getElementById('kpi-unmarked').textContent = unmarked;
+
+      document.getElementById('attendance-rate-text').textContent = `${rate}%`;
+      document.getElementById('attendance-progress-bar').style.width = `${rate}%`;
+    }
+
+    function getTeamStats(teamKey) {
+      const members = teamKey === 'all' ? state.students : state.students.filter(s => s.team === teamKey);
+      let briefAtt = 0;
+      let eventAtt = 0;
+      members.forEach(m => {
+        const rec = getStudentRecord(m.id);
+        if (rec.briefStatus === 'present') briefAtt++;
+        if (rec.eventStatus === 'present') eventAtt++;
+      });
+      const pct = members.length > 0 ? Math.round((briefAtt / members.length) * 100) : 0;
+      return { total: members.length, attended: briefAtt, eventAttended: eventAtt, pct };
+    }
+
+    function renderTeamTabs() {
+      const t = I18N[state.lang];
+      const tabItems = [
+        { key: 'all', label: t.allTeams, icon: 'layers' },
+        ...state.teams.map(tm => ({
+          key: tm.id,
+          label: getTeamDisplayName(tm),
+          icon: tm.icon || 'users'
+        }))
+      ];
+
+      const container = document.getElementById('team-tabs-container');
+      container.innerHTML = tabItems.map(team => {
+        const isActive = state.selectedTeam === team.key;
+        const stats = getTeamStats(team.key);
+
+        const activeClasses = isActive
+          ? 'bg-slate-900 text-white border-slate-900 shadow-md ring-2 ring-indigo-500/30'
+          : 'bg-white text-slate-800 border-slate-200 hover:border-slate-300 hover:bg-slate-50/80';
+
+        const badgeClasses = isActive ? 'bg-white/15 text-white' : 'bg-slate-100 text-slate-700';
+        const subTextClasses = isActive ? 'text-slate-300' : 'text-slate-500';
+        const barBgClasses = isActive ? 'bg-white/15' : 'bg-slate-100';
+
+        return `
+          <button
+            onclick="setTeamFilter('${team.key}')"
+            class="text-start rounded-2xl border p-4 transition-all cursor-pointer flex flex-col justify-between gap-3 ${activeClasses}"
+          >
+            <div class="flex items-center justify-between gap-2 w-full">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-8 h-8 rounded-xl ${isActive ? 'bg-indigo-500 text-white' : 'bg-indigo-50 text-indigo-600'} flex items-center justify-center shrink-0">
+                  <i data-lucide="${team.icon}" class="w-4 h-4"></i>
+                </div>
+                <span class="font-bold text-sm sm:text-base truncate">${escapeHTML(team.label)}</span>
+              </div>
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold shrink-0 ${badgeClasses}">
+                ${stats.total}
+              </span>
+            </div>
+
+            <div class="w-full space-y-1.5">
+              <div class="flex items-center justify-between text-xs font-semibold ${subTextClasses}">
+                <span>${t.briefLbl}: ${stats.attended} • ${t.eventLbl}: ${stats.eventAttended}</span>
+                <span>${stats.pct}%</span>
+              </div>
+              <div class="w-full h-1.5 rounded-full overflow-hidden ${barBgClasses}">
+                <div class="h-full rounded-full bg-emerald-500 transition-all duration-300" style="width: ${stats.pct}%"></div>
+              </div>
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      lucide.createIcons();
+    }
+
+    function renderStatusPills() {
+      const t = I18N[state.lang];
+      const teamMembers = state.selectedTeam === 'all'
+        ? state.students
+        : state.students.filter(s => s.team === state.selectedTeam);
+
+      const counts = {
+        all: teamMembers.length,
+        brief_present: 0,
+        brief_absent: 0,
+        event_present: 0,
+        event_absent: 0,
+        unmarked: 0
+      };
+      teamMembers.forEach(s => {
+        const rec = getStudentRecord(s.id);
+        if (rec.briefStatus === 'present') counts.brief_present++;
+        if (rec.briefStatus === 'absent') counts.brief_absent++;
+        if (rec.eventStatus === 'present') counts.event_present++;
+        if (rec.eventStatus === 'absent') counts.event_absent++;
+        if (rec.briefStatus === 'unmarked' && rec.eventStatus === 'unmarked') counts.unmarked++;
+      });
+
+      const pills = [
+        { key: 'all', label: t.all, dot: 'bg-slate-500' },
+        { key: 'brief_present', label: t.briefAttend, dot: 'bg-emerald-500' },
+        { key: 'brief_absent', label: t.briefAbsent, dot: 'bg-rose-500' },
+        { key: 'event_present', label: t.eventAttend, dot: 'bg-indigo-500' },
+        { key: 'event_absent', label: t.eventAbsent, dot: 'bg-amber-500' },
+        { key: 'unmarked', label: t.unmarked, dot: 'bg-slate-400' }
+      ];
+
+      const container = document.getElementById('status-pills-container');
+      container.innerHTML = pills.map(p => {
+        const active = state.selectedStatus === p.key;
+        return `
+          <button
+            onclick="setStatusFilter('${p.key}')"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer ${
+              active
+                ? 'bg-slate-900 text-white shadow-xs'
+                : 'bg-slate-100 text-slate-600 hover:bg-slate-200/80'
+            }"
+          >
+            <span class="w-2 h-2 rounded-full ${p.dot}"></span>
+            <span>${p.label}</span>
+            <span class="px-1.5 py-0.2 rounded-full text-[11px] ${active ? 'bg-white/20 text-white' : 'bg-white text-slate-700'}">
+              ${counts[p.key]}
+            </span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function getTeamColorStyles(color) {
+      const palette = {
+        blue: { badge: 'bg-blue-50 text-blue-700 border-blue-200' },
+        emerald: { badge: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
+        amber: { badge: 'bg-amber-50 text-amber-700 border-amber-200' },
+        purple: { badge: 'bg-purple-50 text-purple-700 border-purple-200' },
+        rose: { badge: 'bg-rose-50 text-rose-700 border-rose-200' },
+        cyan: { badge: 'bg-cyan-50 text-cyan-700 border-cyan-200' },
+        teal: { badge: 'bg-teal-50 text-teal-700 border-teal-200' },
+        orange: { badge: 'bg-orange-50 text-orange-700 border-orange-200' },
+        indigo: { badge: 'bg-indigo-50 text-indigo-700 border-indigo-200' }
+      };
+      return palette[color] || palette.indigo;
+    }
+
+    function getTeamBadgeInfo(teamKey) {
+      const tm = getTeamById(teamKey);
+      return {
+        label: getTeamDisplayName(tm),
+        classes: getTeamColorStyles(tm.color).badge
+      };
+    }
+
+    function getCardBorderByStatus(status) {
+      switch (status) {
+        case 'present': return 'border-emerald-300 ring-1 ring-emerald-500/20 bg-emerald-50/15';
+        case 'late': return 'border-amber-300 ring-1 ring-amber-500/20 bg-amber-50/15';
+        case 'excused': return 'border-sky-300 ring-1 ring-sky-500/20 bg-sky-50/15';
+        case 'absent': return 'border-rose-300 ring-1 ring-rose-500/20 bg-rose-50/15';
+        default: return 'border-slate-200/90 bg-white hover:border-slate-300';
+      }
+    }
+
+    function renderRosterGrid() {
+      const t = I18N[state.lang];
+      const filtered = getFilteredStudents();
+      const grid = document.getElementById('roster-grid');
+      const emptyState = document.getElementById('empty-state');
+
+      document.getElementById('showing-count-text').textContent = t.showingCount(filtered.length, state.students.length);
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        lucide.createIcons();
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+
+      grid.innerHTML = filtered.map(student => {
+        const rec = getStudentRecord(student.id);
+        const hasNote = rec.note && rec.note.trim().length > 0;
+        const teamBadge = getTeamBadgeInfo(student.team);
+        const cardStyle = getCardBorderByStatus(rec.briefStatus === 'absent' && rec.eventStatus === 'absent' ? 'absent' : (rec.briefStatus === 'present' || rec.eventStatus === 'present' ? 'present' : 'unmarked'));
+        const numStr = String(student.id).padStart(2, '0');
+
+        const briefAttendActive = rec.briefStatus === 'present';
+        const briefAbsentActive = rec.briefStatus === 'absent';
+        const eventAttendActive = rec.eventStatus === 'present';
+        const eventAbsentActive = rec.eventStatus === 'absent';
+
+        return `
+          <article class="rounded-2xl border p-4 sm:p-5 shadow-xs transition-all flex flex-col justify-between gap-4 ${cardStyle}">
+            <div class="space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-slate-900 text-white text-xs font-extrabold font-english">
+                    ${numStr}
+                  </span>
+                  <span class="px-2.5 py-0.5 rounded-full text-xs font-bold border ${teamBadge.classes}">
+                    ${escapeHTML(teamBadge.label)}
+                  </span>
+                  ${hasNote ? `
+                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200" title="${escapeHTML(rec.note)}">
+                      <i data-lucide="message-square" class="w-3 h-3"></i>
+                      ${t.noteBadge}
+                    </span>
+                  ` : ''}
+                </div>
+
+                <button
+                  onclick="openStudentModal(${student.id})"
+                  class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:text-indigo-700 bg-slate-100/80 hover:bg-indigo-50 transition cursor-pointer"
+                  title="${t.profileBtn}"
+                >
+                  <i data-lucide="user-cog" class="w-3.5 h-3.5"></i>
+                  <span class="hidden sm:inline">${t.profileBtn}</span>
+                </button>
+              </div>
+
+              <div onclick="openStudentModal(${student.id})" class="cursor-pointer group">
+                <h3 class="text-base sm:text-[17px] font-extrabold font-arabic text-slate-900 group-hover:text-indigo-700 transition leading-snug">
+                  ${escapeHTML(student.nameAr)}
+                </h3>
+                <p class="text-xs sm:text-sm font-semibold font-english text-slate-500 mt-0.5">
+                  ${escapeHTML(student.nameEn)}
+                </p>
+              </div>
+
+              <div class="space-y-1.5 pt-2 border-t border-slate-100 text-xs text-slate-600">
+                <div class="flex items-start gap-2">
+                  <i data-lucide="graduation-cap" class="w-3.5 h-3.5 text-slate-400 shrink-0 mt-0.5"></i>
+                  <span class="font-medium line-clamp-1" title="${escapeHTML(student.major)}">${escapeHTML(student.major)}</span>
+                </div>
+                <div class="flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-2">
+                    <i data-lucide="phone" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i>
+                    <a href="tel:${escapeHTML(student.phone)}" class="font-bold font-english text-slate-700 hover:text-indigo-600 transition" dir="ltr">
+                      ${escapeHTML(student.phone)}
+                    </a>
+                  </div>
+                  ${student.nationalId ? `<span class="text-[11px] font-english text-slate-400" dir="ltr">ID: ${escapeHTML(student.nationalId)}</span>` : ''}
+                </div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-100">
+              <div class="space-y-1">
+                <div class="text-[11px] font-extrabold text-slate-500 uppercase tracking-wider px-0.5">${t.briefLbl}</div>
+                <div class="grid grid-cols-2 gap-1">
+                  <button
+                    onclick="setTrackStatus(${student.id}, 'brief', 'present')"
+                    class="flex items-center justify-center gap-1 py-1.5 px-1.5 rounded-xl border text-[11px] font-bold transition cursor-pointer ${briefAttendActive ? 'bg-emerald-600 text-white border-emerald-600 shadow-xs' : 'bg-slate-50 text-slate-600 hover:bg-emerald-50 hover:text-emerald-700 border-slate-200'}"
+                  >
+                    <i data-lucide="check" class="w-3 h-3 shrink-0"></i>
+                    <span class="truncate">${t.present}</span>
+                  </button>
+                  <button
+                    onclick="setTrackStatus(${student.id}, 'brief', 'absent')"
+                    class="flex items-center justify-center gap-1 py-1.5 px-1.5 rounded-xl border text-[11px] font-bold transition cursor-pointer ${briefAbsentActive ? 'bg-rose-600 text-white border-rose-600 shadow-xs' : 'bg-slate-50 text-slate-600 hover:bg-rose-50 hover:text-rose-700 border-slate-200'}"
+                  >
+                    <i data-lucide="x" class="w-3 h-3 shrink-0"></i>
+                    <span class="truncate">${t.absent}</span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="space-y-1">
+                <div class="text-[11px] font-extrabold text-slate-500 uppercase tracking-wider px-0.5">${t.eventLbl}</div>
+                <div class="grid grid-cols-2 gap-1">
+                  <button
+                    onclick="setTrackStatus(${student.id}, 'event', 'present')"
+                    class="flex items-center justify-center gap-1 py-1.5 px-1.5 rounded-xl border text-[11px] font-bold transition cursor-pointer ${eventAttendActive ? 'bg-indigo-600 text-white border-indigo-600 shadow-xs' : 'bg-slate-50 text-slate-600 hover:bg-indigo-50 hover:text-indigo-700 border-slate-200'}"
+                  >
+                    <i data-lucide="check" class="w-3 h-3 shrink-0"></i>
+                    <span class="truncate">${t.present}</span>
+                  </button>
+                  <button
+                    onclick="setTrackStatus(${student.id}, 'event', 'absent')"
+                    class="flex items-center justify-center gap-1 py-1.5 px-1.5 rounded-xl border text-[11px] font-bold transition cursor-pointer ${eventAbsentActive ? 'bg-amber-600 text-white border-amber-600 shadow-xs' : 'bg-slate-50 text-slate-600 hover:bg-amber-50 hover:text-amber-700 border-slate-200'}"
+                  >
+                    <i data-lucide="x" class="w-3 h-3 shrink-0"></i>
+                    <span class="truncate">${t.absent}</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      lucide.createIcons();
+    }
+
+    function renderAll() {
+      renderHeroMetrics();
+      renderTeamTabs();
+      renderStatusPills();
+      renderRosterGrid();
+      updateSavedBadge();
+      updateSheetsStatusIndicator();
+    }
+
+    // =========================================================================
+    // 9. STUDENT PROFILE MODAL
+    // =========================================================================
+    function openStudentModal(studentId) {
+      const student = state.students.find(s => s.id === studentId);
+      if (!student) return;
+      state.activeStudentId = studentId;
+
+      const rec = getStudentRecord(studentId);
+      const teamBadge = getTeamBadgeInfo(student.team);
+
+      document.getElementById('modal-student-number').textContent = `#${String(student.id).padStart(2, '0')}`;
+      document.getElementById('modal-team-badge').textContent = teamBadge.label;
+      document.getElementById('modal-name-ar').textContent = student.nameAr;
+      document.getElementById('modal-name-en').textContent = student.nameEn;
+      document.getElementById('modal-major').textContent = student.major;
+      document.getElementById('modal-phone').textContent = student.phone;
+      document.getElementById('modal-call-link').href = `tel:${student.phone}`;
+      document.getElementById('modal-nid').textContent = student.nationalId || '—';
+      document.getElementById('modal-notes-input').value = rec.note || '';
+
+      const extraWrap = document.getElementById('modal-extra-details');
+      const addrWrap = document.getElementById('modal-address-wrap');
+      const valWrap = document.getElementById('modal-validity-wrap');
+      if (student.address || student.idValidity) {
+        extraWrap.classList.remove('hidden');
+        if (student.address) {
+          addrWrap.classList.remove('hidden');
+          document.getElementById('modal-address').textContent = student.address;
+        } else {
+          addrWrap.classList.add('hidden');
+        }
+        if (student.idValidity) {
+          valWrap.classList.remove('hidden');
+          document.getElementById('modal-validity').textContent = student.idValidity;
+        } else {
+          valWrap.classList.add('hidden');
+        }
+      } else {
+        extraWrap.classList.add('hidden');
+      }
+
+      renderModalStatusButtons(studentId);
+      document.getElementById('student-modal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function renderModalStatusButtons(studentId) {
+      const t = I18N[state.lang];
+      const rec = getStudentRecord(studentId);
+      const makeTrackHtml = (track, currentVal, attendActiveClass, absentActiveClass) => `
+        <button
+          onclick="setTrackStatus(${studentId}, '${track}', 'present')"
+          class="flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-xl border text-xs font-bold transition cursor-pointer ${currentVal === 'present' ? attendActiveClass : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-emerald-50'}"
+        >
+          <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i>
+          <span>${t.present}</span>
+        </button>
+        <button
+          onclick="setTrackStatus(${studentId}, '${track}', 'absent')"
+          class="flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-xl border text-xs font-bold transition cursor-pointer ${currentVal === 'absent' ? absentActiveClass : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-rose-50'}"
+        >
+          <i data-lucide="x-circle" class="w-3.5 h-3.5"></i>
+          <span>${t.absent}</span>
+        </button>
+      `;
+
+      document.getElementById('modal-brief-buttons').innerHTML = makeTrackHtml(
+        'brief',
+        rec.briefStatus,
+        'bg-emerald-600 text-white border-emerald-600',
+        'bg-rose-600 text-white border-rose-600'
+      );
+      document.getElementById('modal-event-buttons').innerHTML = makeTrackHtml(
+        'event',
+        rec.eventStatus,
+        'bg-indigo-600 text-white border-indigo-600',
+        'bg-amber-600 text-white border-amber-600'
+      );
+      lucide.createIcons();
+    }
+
+    function closeStudentModal() {
+      state.activeStudentId = null;
+      document.getElementById('student-modal').classList.add('hidden');
+    }
+
+    function copyModalField(fieldType) {
+      const student = state.students.find(s => s.id === state.activeStudentId);
+      if (!student) return;
+      const t = I18N[state.lang];
+      const val = fieldType === 'phone' ? student.phone : student.nationalId;
+      const label = fieldType === 'phone' ? t.modalPhoneLbl : t.modalNidLbl;
+      copyTextToClipboard(val, () => showToast(t.toastCopiedField(label), 'success'));
+    }
+
+    // =========================================================================
+    // 10. HISTORY / SAVED SESSIONS MODAL
+    // =========================================================================
+    function updateSavedBadge() {
+      const count = Object.keys(state.sessions).length;
+      document.getElementById('saved-count-badge').textContent = count;
+    }
+
+    function openHistoryModal() {
+      const t = I18N[state.lang];
+      const container = document.getElementById('history-list-container');
+      const dates = Object.keys(state.sessions).sort((a, b) => b.localeCompare(a));
+
+      container.innerHTML = dates.map(dateKey => {
+        const sess = state.sessions[dateKey];
+        const isCurrent = dateKey === state.currentDate;
+        let briefAtt = 0, briefAbs = 0, eventAtt = 0, eventAbs = 0;
+
+        state.students.forEach(s => {
+          const r = (sess.records && sess.records[s.id]) || {};
+          if (r.briefStatus === 'present') briefAtt++;
+          else if (r.briefStatus === 'absent') briefAbs++;
+          if (r.eventStatus === 'present') eventAtt++;
+          else if (r.eventStatus === 'absent') eventAbs++;
+        });
+
+        const total = state.students.length || 1;
+        const rate = Math.round((briefAtt / total) * 100);
+
+        return `
+          <div class="rounded-2xl border ${isCurrent ? 'border-indigo-400 bg-indigo-50/40' : 'border-slate-200 bg-white'} p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="space-y-1">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="font-bold font-english text-sm text-slate-900" dir="ltr">${dateKey}</span>
+                ${isCurrent ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-indigo-600 text-white">${t.histCurrent}</span>` : ''}
+                <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">${rate}% ${t.briefLbl}</span>
+              </div>
+              <div class="text-sm font-semibold text-slate-700">${escapeHTML(sess.title || t.defaultSessionTitle)}</div>
+              <div class="flex flex-wrap items-center gap-3 text-xs text-slate-500 pt-0.5">
+                <span class="text-emerald-700 font-semibold">${t.briefAttend}: ${briefAtt}</span>
+                <span class="text-rose-700 font-semibold">${t.briefAbsent}: ${briefAbs}</span>
+                <span class="text-indigo-700 font-semibold">${t.eventAttend}: ${eventAtt}</span>
+                <span class="text-amber-700 font-semibold">${t.eventAbsent}: ${eventAbs}</span>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2 shrink-0">
+              ${!isCurrent ? `
+                <button
+                  onclick="loadSessionFromHistory('${dateKey}')"
+                  class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-900 hover:bg-slate-800 text-white transition cursor-pointer"
+                >
+                  ${t.histLoad}
+                </button>
+                <button
+                  onclick="deleteSessionFromHistory('${dateKey}')"
+                  class="p-2 rounded-xl text-rose-600 hover:bg-rose-50 border border-rose-200 transition cursor-pointer"
+                  title="${t.histDelete}"
+                >
+                  <i data-lucide="trash-2" class="w-4 h-4"></i>
+                </button>
+              ` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('history-modal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function loadSessionFromHistory(dateKey) {
+      state.currentDate = dateKey;
+      ensureSessionExists(dateKey);
+      closeHistoryModal();
+      renderAll();
+      showToast(I18N[state.lang].toastSessionLoaded(dateKey), 'info');
+    }
+
+    function deleteSessionFromHistory(dateKey) {
+      if (dateKey === state.currentDate) return;
+      delete state.sessions[dateKey];
+      saveToStorage(false);
+      openHistoryModal();
+      showToast(I18N[state.lang].toastSessionDeleted, 'info');
+    }
+
+    function closeHistoryModal() {
+      document.getElementById('history-modal').classList.add('hidden');
+    }
+
+    // =========================================================================
+    // 11. EXPORT REPORTS (WHATSAPP SUMMARY & EXCEL/CSV DOWNLOAD)
+    // =========================================================================
+    function copyWhatsAppSummary() {
+      const t = I18N[state.lang];
+      const session = getCurrentSession();
+      const title = session.title || t.defaultSessionTitle;
+
+      let briefAtt = 0, briefAbs = 0, eventAtt = 0, eventAbs = 0;
+      const briefAbsentList = [];
+      const eventAbsentList = [];
+
+      state.students.forEach(s => {
+        const rec = getStudentRecord(s.id);
+        const displayName = state.lang === 'ar' ? s.nameAr : `${s.nameEn} (${s.nameAr})`;
+        if (rec.briefStatus === 'present') briefAtt++;
+        else if (rec.briefStatus === 'absent') {
+          briefAbs++;
+          briefAbsentList.push(`• ${displayName}${rec.note ? ` [${rec.note}]` : ''}`);
+        }
+        if (rec.eventStatus === 'present') eventAtt++;
+        else if (rec.eventStatus === 'absent') {
+          eventAbs++;
+          eventAbsentList.push(`• ${displayName}${rec.note ? ` [${rec.note}]` : ''}`);
+        }
+      });
+
+      const total = state.students.length || 1;
+      const briefRate = Math.round((briefAtt / total) * 100);
+      const eventRate = Math.round((eventAtt / total) * 100);
+
+      const teamSummaryLines = state.teams.map(tm => {
+        const st = getTeamStats(tm.id);
+        return `• ${getTeamDisplayName(tm)}: ${t.briefLbl} ${st.attended}/${st.total} (${st.pct}%) | ${t.eventLbl} ${st.eventAttended}/${st.total}`;
+      });
+
+      const lines = [
+        `📋 *${title}*`,
+        `📅 *${state.currentDate}*`,
+        `━━━━━━━━━━━━━━━━━━━━`,
+        `🎤 *${t.briefLbl} (${briefRate}%):* ${t.present} ${briefAtt} | ${t.absent} ${briefAbs}`,
+        `🎪 *${t.eventLbl} (${eventRate}%):* ${t.present} ${eventAtt} | ${t.absent} ${eventAbs}`,
+        ``,
+        `👥 *${t.allTeams}:*`,
+        ...teamSummaryLines
+      ];
+
+      if (briefAbsentList.length > 0) lines.push(``, `❌ *${t.briefAbsent} (${briefAbsentList.length}):*`, ...briefAbsentList);
+      if (eventAbsentList.length > 0) lines.push(``, `⚠️ *${t.eventAbsent} (${eventAbsentList.length}):*`, ...eventAbsentList);
+
+      copyTextToClipboard(lines.join('\n'), () => showToast(t.toastCopiedWA, 'success'));
+    }
+
+    function exportCSVReport() {
+      const t = I18N[state.lang];
+      const session = getCurrentSession();
+      const headers = [
+        'ID', 'Team', 'Arabic Name', 'English Name', 'University / Major',
+        'Phone', 'National ID', 'Address', 'ID Validity', 'Session Date',
+        'Session Title', 'Brief Attendance', 'Event Attendance', 'Notes'
+      ];
+
+      const rows = state.students.map(s => {
+        const rec = getStudentRecord(s.id);
+        const tm = getTeamById(s.team);
+        return [
+          s.id, tm.nameEn || s.team, s.nameAr, s.nameEn, s.major,
+          s.phone, s.nationalId || '', s.address || '', s.idValidity || '',
+          state.currentDate, session.title || '',
+          rec.briefStatus.toUpperCase(), rec.eventStatus.toUpperCase(), rec.note || ''
+        ].map(val => `"${String(val).replace(/"/g, '""')}"`).join(',');
+      });
+
+      const csvContent = '\uFEFF' + [headers.join(','), ...rows].join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.setAttribute('download', `Brief_Event_Attendance_${state.currentDate}.csv`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+
+      showToast(t.toastExportedCSV, 'success');
+    }
+
+    // =========================================================================
+    // 12. UTILITIES & INITIALIZATION
+    // =========================================================================
+    function copyTextToClipboard(text, onSuccess) {
+      const textArea = document.createElement('textarea');
+      textArea.value = text;
+      textArea.style.position = 'fixed';
+      textArea.style.left = '-9999px';
+      document.body.appendChild(textArea);
+      textArea.focus();
+      textArea.select();
+      try {
+        document.execCommand('copy');
+        if (onSuccess) onSuccess();
+      } catch (err) {
+        console.error('Copy failed:', err);
+      }
+      document.body.removeChild(textArea);
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const colors = type === 'success'
+        ? 'bg-slate-900 text-white border-emerald-500/50'
+        : 'bg-slate-900 text-white border-indigo-500/50';
+      const iconName = type === 'success' ? 'check-circle-2' : 'info';
+      const iconColor = type === 'success' ? 'text-emerald-400' : 'text-indigo-400';
+
+      toast.className = `toast-enter pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-2xl border shadow-xl text-xs sm:text-sm font-bold ${colors}`;
+      toast.innerHTML = `
+        <i data-lucide="${iconName}" class="w-4 h-4 ${iconColor} shrink-0"></i>
+        <span>${escapeHTML(message)}</span>
+      `;
+      container.appendChild(toast);
+      lucide.createIcons();
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(8px)';
+        toast.style.transition = 'all 0.25s ease';
+        setTimeout(() => toast.remove(), 250);
+      }, 3000);
+    }
+
+    function escapeHTML(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    ['student-modal', 'member-form-modal', 'team-modal', 'sheets-modal', 'history-modal', 'confirm-modal'].forEach(modalId => {
+      document.getElementById(modalId).addEventListener('click', () => {
+        document.getElementById(modalId).classList.add('hidden');
+        if (modalId === 'student-modal') state.activeStudentId = null;
+      });
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeStudentModal();
+        closeMemberFormModal();
+        closeTeamModal();
+        closeSheetsModal();
+        closeHistoryModal();
+        closeConfirmModal();
+      }
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadFromStorage();
+      document.documentElement.lang = state.lang;
+      document.documentElement.dir = state.lang === 'ar' ? 'rtl' : 'ltr';
+      applyStaticTranslations();
+      renderAll();
+      lucide.createIcons();
+    });
+  </script>
+</body>
+</html>
